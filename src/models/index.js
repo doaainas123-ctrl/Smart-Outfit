@@ -1,0 +1,166 @@
+/**
+ * Domain model for Smart Outfit.
+ *
+ * These factory functions are the JavaScript equivalent of the classes listed
+ * in Table 4.1 of the report (User, ClothingItem, Outfit, OutfitItem,
+ * PlannerEntry). Plain objects are used instead of ES classes so that every
+ * record can be serialized to JSON and written straight to localStorage
+ * (see services/storageService.js).
+ *
+ * Relationships (section 4.4):
+ *   User 1 -- * ClothingItem
+ *   User 1 -- * Outfit
+ *   Outfit * -- * ClothingItem   (through OutfitItem)
+ *   User 1 -- * PlannerEntry
+ *   PlannerEntry * -- 1 Outfit
+ */
+
+/** Categories a clothing item can belong to. */
+export const CATEGORIES = ['Top', 'Bottom', 'Shoes', 'Outerwear', 'Accessory'];
+
+/** Categories that a generated outfit must always contain. */
+export const REQUIRED_CATEGORIES = ['Top', 'Bottom', 'Shoes'];
+
+/** Optional categories the generator may add when the occasion suits them. */
+export const OPTIONAL_CATEGORIES = ['Outerwear', 'Accessory'];
+
+export const STYLES = ['Casual', 'Formal', 'Sporty', 'Classic'];
+export const SEASONS = ['All', 'Summer', 'Winter', 'Spring', 'Autumn'];
+export const OCCASIONS = ['University', 'Work', 'Gathering', 'Sport', 'Travel'];
+
+/** Mood the user is dressing for — a second axis alongside style. */
+export const MOODS = ['Bright', 'Calm', 'Bold', 'Soft', 'Energetic'];
+
+/** Skin undertones used by the colour-matching service. */
+export const UNDERTONES = ['Warm', 'Cool', 'Neutral'];
+
+/** Days used by the weekly planner, starting on Sunday (Saudi working week). */
+export const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/**
+ * Generate a short unique id.
+ * crypto.randomUUID() is used when available, with a timestamp fallback.
+ * @returns {string}
+ */
+export function newId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID().slice(0, 8);
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/**
+ * @typedef {Object} User
+ * @property {string} id
+ * @property {string} name
+ * @property {string} email
+ * @property {'Warm'|'Cool'|'Neutral'} undertone
+ * @property {{ favouriteStyle: string, community: boolean }} preferences
+ */
+
+/** Create a User record. @returns {User} */
+export function createUser({ id = newId(), name = '', email = '', undertone = 'Neutral', preferences = {} } = {}) {
+  return {
+    id,
+    name,
+    email,
+    undertone,
+    preferences: { favouriteStyle: 'Casual', community: false, ...preferences }
+  };
+}
+
+/**
+ * @typedef {Object} ClothingItem
+ * @property {string} id
+ * @property {string} userId    owner (User 1 -- * ClothingItem)
+ * @property {string} name
+ * @property {string} category  one of CATEGORIES
+ * @property {string} color     colour key, see services/colourMatchingService.js
+ * @property {string} style     one of STYLES
+ * @property {string} season    one of SEASONS
+ * @property {string} image     data URL or remote URL; '' when none supplied
+ * @property {boolean} available false hides the item from the generator (laundry etc.)
+ */
+
+/** Create a ClothingItem record. @returns {ClothingItem} */
+export function createClothingItem({
+  id = newId(), userId, name = '', category = 'Top', color = 'black',
+  style = 'Casual', season = 'All', image = '', available = true
+} = {}) {
+  return { id, userId, name: name.trim(), category, color, style, season, image, available };
+}
+
+/**
+ * @typedef {Object} Outfit
+ * @property {string} id
+ * @property {string} userId
+ * @property {string} name
+ * @property {string} occasion
+ * @property {string} style
+ * @property {number} score      compatibility score kept for display (0-100)
+ * @property {string[]} notes    human-readable reasons produced by the scorer
+ * @property {boolean} favourite true when the user liked / saved the outfit
+ * @property {boolean} published true when the outfit is shared to the community
+ * @property {string} createdAt  ISO timestamp
+ */
+
+/** Create an Outfit record. @returns {Outfit} */
+export function createOutfit({
+  id = newId(), userId, name = 'Untitled outfit', occasion = 'University',
+  style = 'Casual', mood = 'Calm', score = 0, notes = [],
+  favourite = false, published = false, createdAt = new Date().toISOString()
+} = {}) {
+  return { id, userId, name, occasion, style, mood, score, notes, favourite, published, createdAt };
+}
+
+/**
+ * A community post: an outfit shared by a user, with its author, like count
+ * and follow state. Liking a post copies its outfit into the reader's
+ * favourites (see wardrobeRepository.likePost).
+ *
+ * @typedef {Object} CommunityPost
+ * @property {string} id
+ * @property {string} authorName
+ * @property {string} authorInitials  used as the avatar when no photo exists
+ * @property {string} outfitName       a meaningful name, e.g. "Quiet campus morning"
+ * @property {string} occasion
+ * @property {string} style
+ * @property {string} category         the lead category of the look
+ * @property {string} undertone        the author's undertone
+ * @property {string[]} colors         palette keys shown as swatches
+ * @property {number} likes
+ * @property {boolean} liked
+ * @property {boolean} following
+ * @property {boolean} mine            true for the reader's own published looks
+ */
+export function createCommunityPost({
+  id = newId(), authorName = '', authorInitials = '', outfitName = '',
+  occasion = 'University', style = 'Casual', category = 'Top', undertone = 'Neutral',
+  colors = [], likes = 0, liked = false, following = false, mine = false
+} = {}) {
+  return { id, authorName, authorInitials, outfitName, occasion, style, category, undertone, colors, likes, liked, following, mine };
+}
+
+/**
+ * Join record implementing Outfit * -- * ClothingItem.
+ * @typedef {Object} OutfitItem
+ * @property {string} outfitId
+ * @property {string} clothingItemId
+ */
+
+/** Create an OutfitItem join record. @returns {OutfitItem} */
+export function createOutfitItem({ outfitId, clothingItemId }) {
+  return { outfitId, clothingItemId };
+}
+
+/**
+ * @typedef {Object} PlannerEntry
+ * @property {string} id
+ * @property {string} userId
+ * @property {string} outfitId
+ * @property {string} date   ISO date (YYYY-MM-DD)
+ * @property {string} note
+ */
+
+/** Create a PlannerEntry record. @returns {PlannerEntry} */
+export function createPlannerEntry({ id = newId(), userId, outfitId, date, note = '' } = {}) {
+  return { id, userId, outfitId, date, note };
+}
