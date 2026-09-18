@@ -32,7 +32,7 @@ body { margin: 0; background: var(--color-bg); }
 .grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
 .grid-wide { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
 .grid-week { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr)); }
-.split { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: center; }
+.split { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: center; margin-right:20px;}
 
 .muted { color: color-mix(in srgb, var(--color-text) 62%, transparent); font-size: 13px; }
 .note { font-size: 13px; line-height: 1.7; }
