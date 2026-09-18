@@ -1,8 +1,6 @@
 # Smart Outfit
 
-Web-based outfit coordination system — prototype implementation of Chapter 4
-of the TM471 report (*Smart Outfit*, Arab Open University – Saudi Arabia).
-
+Web-based outfit coordination system
 The application gives the user a **digital wardrobe**, generates **scored
 outfit suggestions** with a rule-based engine, and lets the user save outfits
 and assign them to days in a **weekly planner**. All data is persisted in the
@@ -11,30 +9,6 @@ service so a PostgreSQL/REST backend can replace it later without touching
 the interface.
 
 ---
-
-## 1. Run it
-
-```bash
-cd smart-outfit
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production build in dist/
-npm run preview    # serve the production build
-```
-
-Requires Node.js 18 or newer. Open the folder in VS Code — recommended
-extensions: ESLint, Prettier, "ES7+ React snippets".
-
-## 2. Screens
-
-| Screen | File | What it holds |
-| --- | --- | --- |
-| Home | `components/Home.jsx` | wardrobe collage on the left, "Same clothes / New possibilities" on the right, four counters |
-| Wardrobe | `components/Wardrobe.jsx` | clothing items, *Add new item* form, filters (search, category, style, season) |
-| Outfit | `components/OutfitScreen.jsx` | "A good day to get dressed", the *Your next outfit, waiting!!* generate box (style · mood · occasion), then each look with **Clothing items** (each with *Edit*), **Like** and **Add to plan**; favourites below |
-| Community | `components/Community.jsx` | search by outfit name + Occasion / Style / Category / Undertone (pre-set to the user's own); each post has the author avatar, *Follow*, the named look and a *Like* that copies it into favourites |
-| Planner | `components/Planner.jsx` | one week with ← → arrows and a `1/9/2026 – 7/9/2026` label, plus the closing line |
-| Profile | `components/ProfileScreen.jsx` | photo, name, email, undertone; counters for items, favourites, days planned, likes, followers; *My community* |
 
 ## 3. Source tree
 

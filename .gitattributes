@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
+#لتعديل نهاية الاسطر بشكل صحيح مع Git ، ما بتأثر على المشروع
 * text=auto

@@ -2,7 +2,7 @@
   "name": "smart-outfit",
   "private": true,
   "version": "0.1.0",
-  "description": "Smart Outfit — web-based outfit coordination system (TM471 prototype)",
+  "description": "Smart Outfit — web-based outfit coordination system",
   "type": "module",
   "scripts": {
     "dev": "vite",

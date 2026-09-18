@@ -1,8 +1,5 @@
-/**
- * App — the top navigation bar and screen switch.
- * Nav: Home · Wardrobe · Outfit · Community · Planner · Profile (avatar).
- * All state lives in useAppData(); screens are presentational.
- */
+/** App — the top navigation bar and screen switch.
+ * All state lives in useAppData(); */
 import { useState } from 'react';
 import { useAppData } from './hooks/useAppData.js';
 import Home from './components/Home.jsx';
