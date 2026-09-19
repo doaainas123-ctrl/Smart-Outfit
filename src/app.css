@@ -2,7 +2,7 @@ body { margin: 0; background: var(--color-bg); }
 .app { max-width: 1080px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-8); }
 
 /* top navigation */
-.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center;
+.topbar { position: sticky; top: 0; z-index: 5; display:flex; align-items: center;
   justify-content: space-between; gap: var(--space-3); padding: 14px 28px;
   background: var(--color-surface); border-bottom: 1px solid var(--color-divider); }
 .topbar-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }

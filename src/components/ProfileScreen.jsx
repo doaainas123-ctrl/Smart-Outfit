@@ -5,7 +5,7 @@
  */
 import { STYLES, UNDERTONES } from '../models/index.js';
 
-export default function ProfileScreen({ data }) {
+export default function ProfileScreen({ data, onSignOut }) {
   const { state, actions, stats, myPosts } = data;
   const initial = (state.user.name || '?').slice(0, 1).toUpperCase();
 
@@ -97,7 +97,10 @@ export default function ProfileScreen({ data }) {
       <div>
         <hr className="hr" />
         <p className="muted" style={{ margin: '0 0 14px' }}>All data is stored in this browser under a single JSON key.</p>
-        <button type="button" className="btn btn-secondary" onClick={actions.reset}>Reset stored data</button>
+        <div className="row">
+          <button type="button" className="btn btn-primary" onClick={onSignOut}>Sign out</button>
+          <button type="button" className="btn btn-secondary" onClick={actions.reset}>Reset stored data</button>
+        </div>
       </div>
     </section>
   );

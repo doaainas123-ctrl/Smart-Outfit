@@ -1,7 +1,12 @@
-/** App — the top navigation bar and screen switch.
- * All state lives in useAppData(); */
+/**
+ * App — the top navigation bar and screen switch.
+ * Nav: Home · Wardrobe · Outfit · Community · Planner · Profile (avatar).
+ * All state lives in useAppData(); screens are presentational.
+ */
 import { useState } from 'react';
 import { useAppData } from './hooks/useAppData.js';
+import { currentUser, signOut } from './services/authService.js';
+import SignIn from './components/SignIn.jsx';
 import Home from './components/Home.jsx';
 import Wardrobe from './components/Wardrobe.jsx';
 import OutfitScreen from './components/OutfitScreen.jsx';
@@ -14,7 +19,21 @@ const TABS = ['Home', 'Wardrobe', 'Outfit', 'Community', 'Planner'];
 export default function App() {
   const data = useAppData();
   const [screen, setScreen] = useState('Home');
+  const [session, setSession] = useState(() => currentUser());
   const initial = (data.state.user.name || '?').slice(0, 1).toUpperCase();
+
+  // No session -> the sign-in page replaces the whole app.
+  if (!session) {
+    return (
+      <SignIn
+        onSignedIn={(user) => {
+          data.actions.updateUser({ name: user.name, email: user.email });
+          setScreen('Home');
+          setSession(user);
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -48,7 +67,7 @@ export default function App() {
         {screen === 'Outfit' && <OutfitScreen data={data} />}
         {screen === 'Community' && <Community data={data} />}
         {screen === 'Planner' && <Planner data={data} />}
-        {screen === 'Profile' && <ProfileScreen data={data} />}
+        {screen === 'Profile' && <ProfileScreen data={data} onSignOut={() => { signOut(); setSession(null); }} />}
       </main>
     </>
   );
