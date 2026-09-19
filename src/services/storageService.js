@@ -9,8 +9,23 @@
 
 import { createUser } from '../models/index.js';
 
-/** The single application key described in section 4.5. */
+/** Base application key (section 4.5). */
 export const STORAGE_KEY = 'smartOutfit.v1';
+
+/** Session key written by authService — the signed-in account's email. */
+const SESSION_KEY = 'smartOutfit.session.v1';
+
+/**
+ * The effective key: one store PER ACCOUNT ("smartOutfit.v1:mail@x.com"),
+ * so every user keeps their own wardrobe, outfits, planner and the answers
+ * of the preferences form. Without a session the base key is used.
+ */
+function storageKey() {
+  try {
+    const email = localStorage.getItem(SESSION_KEY);
+    return email ? STORAGE_KEY + ':' + email : STORAGE_KEY;
+  } catch { return STORAGE_KEY; }
+}
 
 /**
  * @typedef {Object} AppState
@@ -48,7 +63,7 @@ export function loadState() {
   const base = emptyState();
   if (!hasStorage()) return base;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     return { ...base, ...parsed, user: { ...base.user, ...(parsed.user || {}) } };
@@ -65,7 +80,7 @@ export function loadState() {
 export function saveState(state) {
   if (!hasStorage()) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey(), JSON.stringify(state));
   } catch (error) {
     console.warn('[storageService] could not save state:', error);
   }
@@ -73,5 +88,5 @@ export function saveState(state) {
 
 /** Remove all stored application data (used by "reset demo data"). */
 export function clearState() {
-  if (hasStorage()) localStorage.removeItem(STORAGE_KEY);
+  if (hasStorage()) localStorage.removeItem(storageKey());
 }

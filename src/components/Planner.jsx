@@ -31,7 +31,7 @@ export default function Planner({ data }) {
   return (
     <section className="screen">
       <div className="row-between">
-        <h1 className="h1">Planner</h1>
+        <h1 className="h1">Planner 🗓️</h1>
         <div className="week-nav">
           <button type="button" className="btn btn-icon" title="Previous week" onClick={() => setOffset(offset - 1)}>←</button>
           <span className="week-label">{short(dates[0])} – {short(dates[6])}</span>

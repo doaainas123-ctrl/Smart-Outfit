@@ -29,14 +29,14 @@ export default function Home({ data, onNavigate }) {
         </div>
 
         <div>
-          <div className="muted kicker">{greeting}, {state.user.name}</div>
-          <h1 className="display">Same clothes<br />New possibilities</h1>
+          <div className="muted kicker">{greeting}, {state.user.name} 👋</div>
+          <h1 className="display">✨Same clothes<br />New possibilities✨</h1>
+          <br /><br />
           <p className="muted" style={{ fontSize: 15, lineHeight: 1.8, maxWidth: '40ch', margin: '18px 0 24px' }}>
-            Your {stats.items} saved pieces make far more looks than you think. Smart Outfit scores the
-            combinations against your {state.user.undertone.toLowerCase()} undertone.
+            Your {stats.items} saved pieces make far more looks than you think...
           </p>
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => onNavigate('Outfit')}>Generate an outfit</button>
+            <button type="button" className="btn btn-primary" onClick={() => onNavigate('Outfit')}>Generate an outfit 🪄✨</button>
             <button type="button" className="btn btn-secondary" onClick={() => onNavigate('Wardrobe')}>Open wardrobe</button>
           </div>
         </div>

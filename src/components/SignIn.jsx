@@ -18,7 +18,7 @@ export default function SignIn({ onSignedIn }) {
     setBusy(true);
     const result = mode === 'signin' ? await signIn(values) : await signUp(values);
     setBusy(false);
-    if (result.ok) onSignedIn(result.user);
+    if (result.ok) onSignedIn(result.user, mode);   // mode tells App whether this is a new account
     else setError(result.error);
   }
 
@@ -37,7 +37,7 @@ export default function SignIn({ onSignedIn }) {
           {mode === 'signup' && (
             <div className="field">
               <label htmlFor="a-name">Name</label>
-              <input id="a-name" className="input" value={values.name} onChange={set('name')} placeholder="Douaa" />
+              <input id="a-name" className="input" value={values.name} onChange={set('name')} placeholder="Your name" />
             </div>
           )}
           <div className="field">

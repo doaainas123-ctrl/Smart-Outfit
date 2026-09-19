@@ -1,11 +1,4 @@
-/**
- * Community — the shared feed. Each post shows its author avatar, a follow
- * button, the look with a meaningful name, and a like button that copies the
- * look straight into the reader's favourite outfits.
- *
- * The undertone filter defaults to the reader's own undertone; the search box
- * matches the outfit name.
- */
+
 import { useState } from 'react';
 import { CATEGORIES, OCCASIONS, STYLES, UNDERTONES } from '../models/index.js';
 
@@ -18,7 +11,7 @@ export default function Community({ data }) {
 
   return (
     <section className="screen">
-      <h1 className="h1">Community</h1>
+      <h1 className="h1">Community 🏙️</h1>
 
       <div className="row bar">
         <div className="field" style={{ flex: '1 1 220px' }}>

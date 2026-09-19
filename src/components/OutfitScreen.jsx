@@ -29,15 +29,15 @@ export default function OutfitScreen({ data }) {
   const message = !result
     ? 'Pick a style and a mood, then press Generate.'
     : result.missing.length
-      ? `Add at least one item in: ${result.missing.join(', ')} — a look needs a top, a bottom and shoes.`
+      ? `Add at least one item in: ${result.missing.join(', ')} — a look needs a top + bottom + shoes, or a dress + shoes.`
       : result.suggestions.length ? '' : 'No combination matched those choices.';
 
   return (
     <section className="screen">
-      <h1 className="h1" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)', lineHeight: 1.12 }}>A good day to get dressed</h1>
+      <h1 className="h1" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)', lineHeight: 1.12 }}>A good day to get dressed 🧥</h1>
 
       <article className="card" style={{ padding: 28 }}>
-        <h2 className="h2">Your next outfit, waiting!!</h2>
+        <h2 className="h2">Your next outfit, waiting!! ✨</h2>
         <p className="muted" style={{ margin: '8px 0 22px' }}>
           Choose a style and a mood; every combination in your wardrobe is scored on colour harmony,
           your undertone, style and season.
@@ -130,7 +130,7 @@ export default function OutfitScreen({ data }) {
       {favourites.length > 0 && (
         <div>
           <hr className="hr" />
-          <h2 className="h2">Favourite outfits</h2>
+          <h2 className="h2">Favourite outfits 🤍</h2>
           <p className="muted" style={{ margin: '4px 0 18px' }}>Everything you liked here or in the community.</p>
           <div className="grid">
             {favourites.map((outfit) => (

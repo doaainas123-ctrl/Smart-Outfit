@@ -88,6 +88,9 @@ export function useAppData() {
     planOutfit: (date, outfitId, note) => update(repository.setPlannerEntry, date, outfitId, note),
     clearPlan: (date) => update(repository.clearPlannerEntry, date),
     updateUser: (patch) => update(repository.updateUser, patch),
+    /** Re-read the store — call after sign-in/out, when the account (and so
+        the storage key) changes, so each user sees their own data. */
+    reload: () => setState(seed(loadState())),
     reset: () => { clearState(); setState(seed(loadState())); }
   }), [update, ensureSaved]);
 

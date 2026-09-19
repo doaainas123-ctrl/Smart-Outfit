@@ -4,6 +4,8 @@
  * "My community": the outfits this user has published to the feed.
  */
 import { STYLES, UNDERTONES } from '../models/index.js';
+import { COLOR_KEYS } from '../services/colourMatchingService.js';
+import { Swatch } from './Onboarding.jsx';
 
 export default function ProfileScreen({ data, onSignOut }) {
   const { state, actions, stats, myPosts } = data;
@@ -44,6 +46,27 @@ export default function ProfileScreen({ data, onSignOut }) {
                   <span className="dot" />{option}
                 </label>
               ))}
+            </div>
+          </div>
+          <div className="field">
+            <label>Favourite colours</label>
+            <div className="row" style={{ gap: 8, marginTop: 6 }}>
+              {COLOR_KEYS.map((key) => {
+                const current = state.user.preferences.favouriteColors || [];
+                return (
+                  <Swatch
+                    key={key}
+                    colorKey={key}
+                    selected={current.includes(key)}
+                    onToggle={() => actions.updateUser({
+                      preferences: {
+                        ...state.user.preferences,
+                        favouriteColors: current.includes(key) ? current.filter((k) => k !== key) : [...current, key]
+                      }
+                    })}
+                  />
+                );
+              })}
             </div>
           </div>
           <div className="field">
@@ -96,11 +119,7 @@ export default function ProfileScreen({ data, onSignOut }) {
 
       <div>
         <hr className="hr" />
-        <p className="muted" style={{ margin: '0 0 14px' }}>All data is stored in this browser under a single JSON key.</p>
-        <div className="row">
-          <button type="button" className="btn btn-primary" onClick={onSignOut}>Sign out</button>
-          <button type="button" className="btn btn-secondary" onClick={actions.reset}>Reset stored data</button>
-        </div>
+        <button type="button" className="btn btn-primary" onClick={onSignOut}>Sign out</button>
       </div>
     </section>
   );

@@ -5,7 +5,7 @@
  * The eight steps of section 4.6 are marked in the code below.
  */
 
-import { OPTIONAL_CATEGORIES, REQUIRED_CATEGORIES } from '../models/index.js';
+import { OPTIONAL_CATEGORIES } from '../models/index.js';
 import { colour, evaluateOutfit } from './colourMatchingService.js';
 
 /** Seasons that may be worn together with the requested season. */
@@ -91,45 +91,58 @@ export function filterItems(items, { style, season }) {
  */
 export function generateOutfits({ items, occasion = 'University', style = 'Casual', mood = 'Calm', season = 'All', undertone = 'Neutral', limit = 4 }) {
   const grouped = filterItems(items, { style, season });                       // steps 2-3
-  const missing = REQUIRED_CATEGORIES.filter((category) => !(grouped[category] || []).length);
+  const pick = (category) => (grouped[category] || []).slice(0, 8);
+  const tops = pick('Top');
+  const bottoms = pick('Bottom');
+  const dresses = pick('Dress');
+  const shoes = pick('Shoes');
+
+  // An outfit needs Shoes plus EITHER Top + Bottom OR a Dress.
+  const missing = [];
+  if (!shoes.length) missing.push('Shoes');
+  if (!dresses.length) {
+    if (!tops.length) missing.push('Top');
+    if (!bottoms.length) missing.push('Bottom');
+    if (!tops.length || !bottoms.length) missing.push('or a Dress instead');
+  }
   if (missing.length) return { suggestions: [], missing };
 
-  const [tops, bottoms, shoes] = REQUIRED_CATEGORIES.map((category) => grouped[category].slice(0, 8));
   const extras = LAYERED_OCCASIONS.includes(occasion)
     ? OPTIONAL_CATEGORIES.flatMap((category) => (grouped[category] || []).slice(0, 2))
     : [];
 
+  // Step 4 — the two base shapes.
+  const bases = [];
+  tops.forEach((top) => bottoms.forEach((bottom) => shoes.forEach((shoe) => bases.push([top, bottom, shoe]))));
+  dresses.forEach((dress) => shoes.forEach((shoe) => bases.push([dress, shoe])));
+
   const candidates = [];
-  tops.forEach((top) => {
-    bottoms.forEach((bottom) => {
-      shoes.forEach((shoe) => {
-        const base = [top, bottom, shoe];                                      // step 4
-        const variants = [base, ...extras.map((extra) => [...base, extra])];
-        variants.forEach((combination) => {
-          const colourFit = evaluateOutfit(combination, undertone);              // step 5
-          const styleFit =
-            combination.reduce((sum, item) => sum + styleScore(item, style), 0) / combination.length;
-          const seasonFit = combination.every((item) => seasonFits(item, season)) ? 100 : 70;
-          const moodFit = moodScore(combination, mood, (key) => colour(key).neutral);
-          // step 6 — weighted sum: colour 45%, style 22%, mood 20%, season 13%
-          const score = Math.round(colourFit.score * 0.45 + styleFit * 0.22 + moodFit * 0.2 + seasonFit * 0.13);
-          candidates.push({
-            id: combination.map((item) => item.id).join('-'),
-            items: combination,
-            score,
-            occasion,
-            style,
-            mood,
-            season,
-            notes: [...colourFit.notes,
-              moodFit >= 95 ? `Matches a ${mood.toLowerCase()} mood` : `Leans ${mood.toLowerCase()}`, styleFit >= 90 ? `Reads as ${style.toLowerCase()}` : `Close to ${style.toLowerCase()}`]
-          });
-        });
+  bases.forEach((base) => {
+    const variants = [base, ...extras.map((extra) => [...base, extra])];
+    variants.forEach((combination) => {
+      const colourFit = evaluateOutfit(combination, undertone);              // step 5
+      const styleFit =
+        combination.reduce((sum, item) => sum + styleScore(item, style), 0) / combination.length;
+      const seasonFit = combination.every((item) => seasonFits(item, season)) ? 100 : 70;
+      const moodFit = moodScore(combination, mood, (key) => colour(key).neutral);
+      // step 6 — weighted sum: colour 45%, style 22%, mood 20%, season 13%
+      const score = Math.round(colourFit.score * 0.45 + styleFit * 0.22 + moodFit * 0.2 + seasonFit * 0.13);
+      candidates.push({
+        id: combination.map((item) => item.id).join('-'),
+        items: combination,
+        score,
+        occasion,
+        style,
+        mood,
+        season,
+        notes: [...colourFit.notes,
+          moodFit >= 95 ? `Matches a ${mood.toLowerCase()} mood` : `Leans ${mood.toLowerCase()}`, styleFit >= 90 ? `Reads as ${style.toLowerCase()}` : `Close to ${style.toLowerCase()}`]
       });
     });
   });
 
-  // Step 7: highest scoring first, and never two suggestions with the same top+bottom.
+  // Step 7: highest scoring first, and never two suggestions with the same base
+  // (same top+bottom, or same dress+shoes).
   const seen = new Set();
   const suggestions = candidates
     .sort((a, b) => b.score - a.score)
