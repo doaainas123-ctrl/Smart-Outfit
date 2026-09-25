@@ -102,3 +102,10 @@ cursor: pointer; transition: border-color .2s ease, transform .15s ease; }
    
    .post-head { display: flex; align-items: center; gap: 14px; }
    .post-head > div { flex: 1; min-width: 0; }
+/* spacing fix: theme.css has no --space-5, so plain values are used here */
+:root { --space-5: 23px; }
+body { overflow-x: hidden; }
+.grid, .grid-wide { gap: 24px !important; }
+.card { padding: 20px !important; gap: 14px !important; }
+.bar { padding: 22px 0 !important; }
+.screen > *, .grid > *, .row > .field { min-width: 0; }
