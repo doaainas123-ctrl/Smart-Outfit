@@ -1,6 +1,15 @@
 
+/**
+ * Community — the shared feed. Each post shows its author avatar, a follow
+ * button, the look with a meaningful name, and a like button that copies the
+ * look straight into the reader's favourite outfits.
+ *
+ * The undertone filter defaults to the reader's own undertone; the search box
+ * matches the outfit name.
+ */
 import { useState } from 'react';
 import { CATEGORIES, OCCASIONS, STYLES, UNDERTONES } from '../models/index.js';
+import ItemImage from './ItemImage.jsx';
 
 export default function Community({ data }) {
   const [filters, setFilters] = useState({
@@ -59,9 +68,9 @@ export default function Community({ data }) {
               </div>
 
               <div className="plate" style={{ padding: 6, margin: '16px 0 12px' }}>
-                <div className="strip">
-                  {post.colors.map((key, index) => (
-                    <div key={`${key}-${index}`} style={{ background: data.hex(key), height: 108 }} />
+                <div className="item-row">
+                  {data.postPieces(post).map((piece, index) => (
+                    <ItemImage key={index} item={piece} hex={data.hex(piece.color)} />
                   ))}
                 </div>
               </div>

@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { CATEGORIES, SEASONS, STYLES } from '../models/index.js';
 import ClothingItemForm from './ClothingItemForm.jsx';
+import ItemImage from './ItemImage.jsx';
 
 export default function Wardrobe({ data }) {
   const [filters, setFilters] = useState({ query: '', category: 'All', style: 'All', season: 'All' });
@@ -15,7 +16,7 @@ export default function Wardrobe({ data }) {
     <section className="screen">
       <div className="row-between">
         <div>
-          <h1 className="h1">Clothing items</h1>
+          <h1 className="h1">Clothing items 👗</h1>
           <p className="muted" style={{ margin: '6px 0 0' }}>
             {items.length} of {data.state.clothingItems.length} items shown
           </p>
@@ -55,9 +56,7 @@ export default function Wardrobe({ data }) {
           {items.map((item) => (
             <article className="card" key={item.id} style={{ opacity: item.available ? 1 : 0.5 }}>
               <div className="plate" style={{ padding: 6 }}>
-                {item.image
-                  ? <img src={item.image} alt={item.name} className="block" style={{ width: '100%', objectFit: 'cover', display: 'block' }} />
-                  : <div className="block" style={{ background: data.hex(item.color) }} />}
+                <ItemImage item={item} hex={data.hex(item.color)} />
               </div>
               <h3 className="card-title" style={{ margin: '12px 0 8px' }}>{item.name}</h3>
               <div className="row" style={{ gap: 6 }}>

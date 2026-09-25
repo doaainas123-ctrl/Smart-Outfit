@@ -183,6 +183,8 @@ export function togglePublished(state, outfitId) {
     category: items[0] ? items[0].category : 'Top',
     undertone: state.user.undertone,
     colors: items.map((item) => item.color),
+    // The clothes themselves (photo + colour), so the feed shows real items.
+    pieces: items.map((item) => ({ name: item.name, category: item.category, color: item.color, image: item.image || '' })),
     likes: 0,
     liked: false,
     following: false,
@@ -224,7 +226,7 @@ export function likePost(state, postId) {
     notes: ['Saved from ' + post.authorName + ' in the community'],
     favourite: true
   });
-  return { ...state, communityPosts, outfits: [{ ...outfit, sourcePostId: postId, colors: post.colors }, ...state.outfits] };
+  return { ...state, communityPosts, outfits: [{ ...outfit, sourcePostId: postId, colors: post.colors, pieces: post.pieces || [] }, ...state.outfits] };
 }
 
 /** Follow / unfollow every post by the same author. */

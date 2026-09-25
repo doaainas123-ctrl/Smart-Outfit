@@ -6,6 +6,7 @@
 import { STYLES, UNDERTONES } from '../models/index.js';
 import { COLOR_KEYS } from '../services/colourMatchingService.js';
 import { Swatch } from './Onboarding.jsx';
+import ItemImage from './ItemImage.jsx';
 
 export default function ProfileScreen({ data, onSignOut }) {
   const { state, actions, stats, myPosts } = data;
@@ -103,9 +104,9 @@ export default function ProfileScreen({ data, onSignOut }) {
               <article className="card" key={post.id}>
                 <div className="card-kicker">{post.occasion} · {post.style}</div>
                 <h3 className="card-title" style={{ margin: '6px 0 12px' }}>{post.outfitName}</h3>
-                <div className="strip">
-                  {post.colors.map((key, index) => (
-                    <div key={`${key}-${index}`} style={{ background: data.hex(key), height: 52, outline: '1px solid var(--color-divider)' }} />
+                <div className="item-row">
+                  {data.postPieces(post).map((piece, index) => (
+                    <ItemImage key={index} item={piece} hex={data.hex(piece.color)} />
                   ))}
                 </div>
                 <div className="muted" style={{ fontSize: 12, marginTop: 12 }}>

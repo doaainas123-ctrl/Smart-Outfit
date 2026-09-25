@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { MOODS, OCCASIONS, STYLES } from '../models/index.js';
+import ItemImage from './ItemImage.jsx';
 
 export default function OutfitScreen({ data }) {
   const [request, setRequest] = useState({ occasion: 'University', style: 'Casual', mood: 'Calm', season: 'All' });
@@ -34,7 +35,7 @@ export default function OutfitScreen({ data }) {
 
   return (
     <section className="screen">
-      <h1 className="h1" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)', lineHeight: 1.12 }}>A good day to get dressed 🧥</h1>
+      <h1 className="h1" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)', lineHeight: 1.12 }}>A good day to get dressed ☀️</h1>
 
       <article className="card" style={{ padding: 28 }}>
         <h2 className="h2">Your next outfit, waiting!! ✨</h2>
@@ -71,9 +72,9 @@ export default function OutfitScreen({ data }) {
               </div>
 
               <div className="plate" style={{ padding: 6, margin: '14px 0' }}>
-                <div className="strip">
+                <div className="item-row">
                   {suggestion.items.map((item) => (
-                    <div key={item.id} style={{ background: data.hex(item.color) }} />
+                    <ItemImage key={item.id} item={item} hex={data.hex(item.color)} />
                   ))}
                 </div>
               </div>
@@ -90,7 +91,7 @@ export default function OutfitScreen({ data }) {
                 <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
                   {suggestion.items.map((item) => (
                     <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid var(--color-divider)', paddingBottom: 8 }}>
-                      <span className="chip" style={{ background: data.hex(item.color) }} />
+                      <ItemImage item={item} hex={data.hex(item.color)} size="thumb" />
                       <span style={{ flex: 1, fontSize: 14 }}>{item.name}</span>
                       <span className="muted" style={{ fontSize: 12 }}>{item.category}</span>
                       <button type="button" className="btn btn-ghost" onClick={() => data.actions.renameItem(item)}>Edit</button>
@@ -137,10 +138,15 @@ export default function OutfitScreen({ data }) {
               <article className="card" key={outfit.id}>
                 <div className="card-kicker">{outfit.occasion} · {outfit.style}</div>
                 <h3 className="card-title" style={{ margin: '6px 0 12px' }}>{outfit.name}</h3>
-                <div className="strip">
-                  {data.outfitColors(outfit).map((key, index) => (
-                    <div key={`${key}-${index}`} style={{ background: data.hex(key), height: 46, outline: '1px solid var(--color-divider)' }} />
-                  ))}
+                <div className="item-row">
+                  {data.getOutfitItems(outfit.id).length
+                    ? data.getOutfitItems(outfit.id).map((item) => (
+                        <ItemImage key={item.id} item={item} hex={data.hex(item.color)} />
+                      ))
+                    : data.postPieces(outfit).map((piece, index) => (
+                        // looks saved from the community: the post's clothes
+                        <ItemImage key={index} item={piece} hex={data.hex(piece.color)} />
+                      ))}
                 </div>
                 <div className="row" style={{ marginTop: 14 }}>
                   <button type="button" className="btn btn-ghost" onClick={() => data.actions.togglePublished(outfit.id)}>

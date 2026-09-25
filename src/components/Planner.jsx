@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { WEEK_DAYS } from '../models/index.js';
+import ItemImage from './ItemImage.jsx';
 
 /** The seven ISO dates of the week `offset` weeks from this one. */
 function weekDates(offset) {
@@ -63,7 +64,20 @@ export default function Planner({ data }) {
                   <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
                 ))}
               </select>
-              {outfit && <div className="note">{outfit.occasion} · {outfit.style}</div>}
+              {outfit && (
+                <>
+                  {/* the planned look itself: each clothing item's photo (or colour) */}
+                  <div className="day-look">
+                    {(data.getOutfitItems(outfit.id).length
+                      ? data.getOutfitItems(outfit.id)
+                      : data.postPieces(outfit)
+                    ).map((piece, index) => (
+                      <ItemImage key={piece.id || index} item={piece} hex={data.hex(piece.color)} />
+                    ))}
+                  </div>
+                  <div className="note">{outfit.occasion} · {outfit.style}</div>
+                </>
+              )}
             </article>
           );
         })}

@@ -1,13 +1,17 @@
 /**
  * StorageService — section 4.5 (Data Storage Design).
  *
- * The whole application state is serialized as JSON under a single
- * localStorage key. Every read/write in the application goes through this
- * module, so replacing localStorage with a REST API backed by PostgreSQL
- * later means rewriting this file only — no user-interface change.
+ * The application state is one JSON document per account.
+ *  - localStorage always holds a copy (instant load, works offline).
+ *  - With the database on (VITE_USE_DB=true) the document is also loaded
+ *    from and saved to PostgreSQL through the API, which splits it into the
+ *    normalised tables of server/schema.sql.
+ * Every read/write in the app goes through this module, so the screens do
+ * not know which storage is behind them.
  */
 
 import { createUser } from '../models/index.js';
+import { USE_API, request } from './api.js';
 
 /** Base application key (section 4.5). */
 export const STORAGE_KEY = 'smartOutfit.v1';
@@ -17,8 +21,8 @@ const SESSION_KEY = 'smartOutfit.session.v1';
 
 /**
  * The effective key: one store PER ACCOUNT ("smartOutfit.v1:mail@x.com"),
- * so every user keeps their own wardrobe, outfits, planner and the answers
- * of the preferences form. Without a session the base key is used.
+ * so every user keeps their own wardrobe, outfits, planner and preferences.
+ * Without a session the base key is used.
  */
 function storageKey() {
   try {
@@ -49,32 +53,35 @@ export function emptyState() {
   };
 }
 
+/** Merge a stored/remote document over the empty state. */
+function withDefaults(parsed) {
+  const base = emptyState();
+  return { ...base, ...parsed, user: { ...base.user, ...(parsed.user || {}) } };
+}
+
 /** True when a localStorage implementation is reachable. */
 function hasStorage() {
   try { return typeof localStorage !== 'undefined'; } catch { return false; }
 }
 
 /**
- * Read the persisted state.
+ * Read the local copy of the state.
  * Unknown or corrupt content never throws — the empty state is returned.
  * @returns {AppState}
  */
 export function loadState() {
-  const base = emptyState();
-  if (!hasStorage()) return base;
+  if (!hasStorage()) return emptyState();
   try {
     const raw = localStorage.getItem(storageKey());
-    if (!raw) return base;
-    const parsed = JSON.parse(raw);
-    return { ...base, ...parsed, user: { ...base.user, ...(parsed.user || {}) } };
+    return raw ? withDefaults(JSON.parse(raw)) : emptyState();
   } catch (error) {
     console.warn('[storageService] could not read state, starting fresh:', error);
-    return base;
+    return emptyState();
   }
 }
 
 /**
- * Persist the state. Quota errors are reported but never crash the UI.
+ * Save the local copy. Quota errors are reported but never crash the UI.
  * @param {AppState} state
  */
 export function saveState(state) {
@@ -82,11 +89,37 @@ export function saveState(state) {
   try {
     localStorage.setItem(storageKey(), JSON.stringify(state));
   } catch (error) {
-    console.warn('[storageService] could not save state:', error);
+    console.warn('[storageService] could not save state locally:', error);
   }
 }
 
-/** Remove all stored application data (used by "reset demo data"). */
+/** Remove the local copy for the current account. */
 export function clearState() {
   if (hasStorage()) localStorage.removeItem(storageKey());
+}
+
+/**
+ * Load the signed-in account's state from PostgreSQL.
+ * Resolves to null when the database is off.
+ * @returns {Promise<AppState|null>}
+ */
+export async function loadRemoteState() {
+  if (!USE_API) return null;
+  return withDefaults(await request('/api/state'));
+}
+
+let saveTimer = null;
+
+/**
+ * Save the state to PostgreSQL. Debounced: rapid changes (typing a name)
+ * become one request 600 ms after the last change.
+ * @param {AppState} state
+ */
+export function saveRemoteState(state) {
+  if (!USE_API) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    request('/api/state', { method: 'PUT', body: state })
+      .catch((error) => console.warn('[storageService] could not save to the server:', error));
+  }, 600);
 }
