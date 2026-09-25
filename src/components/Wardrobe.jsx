@@ -15,7 +15,7 @@ export default function Wardrobe({ data }) {
     <section className="screen">
       <div className="row-between">
         <div>
-          <h1 className="h1">Clothing items 👗👚👖👟</h1>
+          <h1 className="h1">Clothing items</h1>
           <p className="muted" style={{ margin: '6px 0 0' }}>
             {items.length} of {data.state.clothingItems.length} items shown
           </p>
