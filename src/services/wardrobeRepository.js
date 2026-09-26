@@ -7,6 +7,7 @@
  */
 
 import { createClothingItem, createOutfit, createOutfitItem, createPlannerEntry } from '../models/index.js';
+import { evaluateOutfit } from './colourMatchingService.js';
 
 /* --------------------------------------------------- ClothingItem (CRUD) */
 
@@ -141,7 +142,7 @@ export function filterWardrobe(state, { query = '', category = 'All', style = 'A
   return state.clothingItems.filter((item) => {
     if (needle && !`${item.name} ${item.color} ${item.category}`.toLowerCase().includes(needle)) return false;
     if (category !== 'All' && item.category !== category) return false;
-    if (style !== 'All' && item.style !== style) return false;
+    if (style !== 'All' && item.style !== style && item.style !== 'All') return false;
     if (season !== 'All' && item.season !== season && item.season !== 'All') return false;
     return true;
   });
@@ -265,5 +266,70 @@ export function profileStats(state) {
     planned: state.plannerEntries.length,
     likes: mine.reduce((sum, post) => sum + post.likes, 0),
     followers: state.communityPosts.filter((post) => post.following).length + mine.length * 3
+  };
+}
+
+/* ------------------------------------------------ outfits built by hand */
+
+/**
+ * A look is wearable when it has Shoes plus either Top + Bottom or a Dress.
+ * @returns {string} '' when valid, otherwise the message to show
+ */
+export function checkLook(items) {
+  const has = (category) => items.some((item) => item.category === category);
+  if (!has('Shoes')) return 'Add shoes to the look.';
+  if (has('Dress') || (has('Top') && has('Bottom'))) return '';
+  return 'A look needs a top + bottom, or a dress (plus shoes).';
+}
+
+/** Items of the wardrobe by id, in the given order. */
+function pick(state, itemIds) {
+  return itemIds.map((id) => state.clothingItems.find((item) => item.id === id)).filter(Boolean);
+}
+
+/**
+ * Save an outfit the user put together from their own items.
+ * It is scored like a generated look and goes straight to the favourites.
+ * @param {{name: string, itemIds: string[], occasion: string, style: string}} values
+ */
+export function createCustomOutfit(state, { name, itemIds, occasion, style }) {
+  const items = pick(state, itemIds);
+  const { score, notes } = evaluateOutfit(items, state.user.undertone);
+  const next = saveOutfit(state, { items, score, notes, occasion, style }, name || 'My outfit');
+  return {
+    ...next,
+    outfits: next.outfits.map((outfit) =>
+      outfit.id === next.lastSavedOutfitId ? { ...outfit, favourite: true, custom: true } : outfit)
+  };
+}
+
+/**
+ * Edit a saved outfit: change its name, occasion, style or swap its items.
+ * The OutfitItem rows are replaced and the score is recalculated.
+ */
+export function updateOutfit(state, outfitId, { name, itemIds, occasion, style }) {
+  const items = pick(state, itemIds);
+  const { score, notes } = evaluateOutfit(items, state.user.undertone);
+  return {
+    ...state,
+    outfits: state.outfits.map((outfit) => (outfit.id === outfitId
+      ? { ...outfit, name: name || outfit.name, occasion, style, score, notes, pieces: undefined }
+      : outfit)),
+    outfitItems: [
+      ...state.outfitItems.filter((link) => link.outfitId !== outfitId),
+      ...items.map((item) => createOutfitItem({ outfitId, clothingItemId: item.id }))
+    ]
+  };
+}
+
+/** Remove one of the user's own community posts (the outfit itself stays). */
+export function removePost(state, postId) {
+  const post = state.communityPosts.find((candidate) => candidate.id === postId);
+  if (!post || !post.mine) return state;
+  return {
+    ...state,
+    communityPosts: state.communityPosts.filter((candidate) => candidate.id !== postId),
+    outfits: state.outfits.map((outfit) =>
+      outfit.id === post.sourceOutfitId ? { ...outfit, published: false } : outfit)
   };
 }

@@ -7,14 +7,25 @@
  * favourite, so a liked look is always a favourite look (requirement).
  */
 import { useState } from 'react';
-import { MOODS, OCCASIONS, STYLES } from '../models/index.js';
+import { MOODS, OCCASIONS, STYLE_CHOICES } from '../models/index.js';
 import ItemImage from './ItemImage.jsx';
+import OutfitComposer from './OutfitComposer.jsx';
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/** ISO date as "Fri 25/9". */
+function dayLabel(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+}
 
 export default function OutfitScreen({ data }) {
   const [request, setRequest] = useState({ occasion: 'University', style: 'Casual', mood: 'Calm', season: 'All' });
   const [result, setResult] = useState(null);
   const [open, setOpen] = useState({});
   const [flash, setFlash] = useState({});
+  const [composer, setComposer] = useState(null);   // null | { outfit: null | Outfit }
+  const [planning, setPlanning] = useState({});     // outfitId -> chosen ISO date
   const set = (key) => (event) => setRequest((current) => ({ ...current, [key]: event.target.value }));
 
   function say(id, message) {
@@ -23,7 +34,8 @@ export default function OutfitScreen({ data }) {
   }
 
   function name(suggestion) {
-    return `${suggestion.mood} ${suggestion.style.toLowerCase()} for ${suggestion.occasion.toLowerCase()}`;
+    const style = suggestion.style === 'All' ? 'look' : suggestion.style.toLowerCase();
+    return `${suggestion.mood} ${style} for ${suggestion.occasion.toLowerCase()}`;
   }
 
   const favourites = data.state.outfits.filter((outfit) => outfit.favourite);
@@ -44,16 +56,28 @@ export default function OutfitScreen({ data }) {
           your undertone, style and season.
         </p>
         <div className="row">
-          {[['style', STYLES], ['mood', MOODS], ['occasion', OCCASIONS]].map(([key, options]) => (
+          {[['style', STYLE_CHOICES], ['mood', MOODS], ['occasion', OCCASIONS]].map(([key, options]) => (
             <div className="field" key={key}>
               <label htmlFor={`g-${key}`}>{key[0].toUpperCase() + key.slice(1)}</label>
               <select id={`g-${key}`} className="input" value={request[key]} onChange={set(key)}>
-                {options.map((option) => <option key={option}>{option}</option>)}
+                {options.map((option) => (
+                  <option key={option} value={option}>{key === 'style' && option === 'All' ? 'All styles' : option}</option>
+                ))}
               </select>
             </div>
           ))}
           <button type="button" className="btn btn-primary" onClick={() => setResult(data.generate(request))}>Generate</button>
         </div>
+      </article>
+
+      <article className="card row-between" style={{ padding: 24 }}>
+        <div>
+          <h2 className="h2" style={{ fontSize: 22 }}>Prefer to style it yourself?</h2>
+          <p className="muted" style={{ margin: '6px 0 0' }}>Pick pieces from your wardrobe and save them as your own outfit.</p>
+        </div>
+        <button type="button" className="btn btn-secondary" onClick={() => setComposer({ outfit: null })}>
+          Make my own outfit ✂️
+        </button>
       </article>
 
       {message && <p className="empty muted">{message}</p>}
@@ -148,16 +172,70 @@ export default function OutfitScreen({ data }) {
                         <ItemImage key={index} item={piece} hex={data.hex(piece.color)} />
                       ))}
                 </div>
-                <div className="row" style={{ marginTop: 14 }}>
-                  <button type="button" className="btn btn-ghost" onClick={() => data.actions.togglePublished(outfit.id)}>
-                    {outfit.published ? 'Unpublish' : 'Publish'}
-                  </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => data.actions.toggleFavourite(outfit.id)}>Remove</button>
-                </div>
+                {planning[outfit.id] !== undefined ? (
+                  <div className="plan-pick">
+                    <label className="muted" htmlFor={`plan-${outfit.id}`}>Which day?</label>
+                    <input
+                      id={`plan-${outfit.id}`}
+                      type="date"
+                      className="input"
+                      value={planning[outfit.id]}
+                      onChange={(e) => setPlanning((current) => ({ ...current, [outfit.id]: e.target.value }))}
+                    />
+                    {data.state.plannerEntries.some((entry) => entry.date === planning[outfit.id]) && (
+                      <span className="muted" style={{ fontSize: 12 }}>That day already has an outfit — it will be replaced.</span>
+                    )}
+                    <div className="row">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={!planning[outfit.id]}
+                        onClick={() => {
+                          data.actions.planOutfit(planning[outfit.id], outfit.id);
+                          say(outfit.id, 'Planned for ' + dayLabel(planning[outfit.id]) + ' 🗓️');
+                          setPlanning((current) => { const next = { ...current }; delete next[outfit.id]; return next; });
+                        }}
+                      >
+                        Save to planner
+                      </button>
+                      <button type="button" className="btn btn-ghost"
+                        onClick={() => setPlanning((current) => { const next = { ...current }; delete next[outfit.id]; return next; })}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="row" style={{ marginTop: 14, gap: 6 }}>
+                    <button type="button" className="btn btn-secondary"
+                      onClick={() => setPlanning((current) => ({ ...current, [outfit.id]: todayIso() }))}>
+                      Add to planner
+                    </button>
+                    <button type="button" className="btn btn-ghost" onClick={() => setComposer({ outfit })}>Edit</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => data.actions.togglePublished(outfit.id)}>
+                      {outfit.published ? 'Unpublish' : 'Publish'}
+                    </button>
+                    <button type="button" className="btn btn-ghost" onClick={() => data.actions.toggleFavourite(outfit.id)}>Remove</button>
+                  </div>
+                )}
+                {flash[outfit.id] && (
+                  <p className="note" style={{ color: 'var(--color-accent-700)', margin: '8px 0 0' }}>{flash[outfit.id]}</p>
+                )}
               </article>
             ))}
           </div>
         </div>
+      )}
+      {composer && (
+        <OutfitComposer
+          data={data}
+          outfit={composer.outfit}
+          onClose={() => setComposer(null)}
+          onSave={(values) => {
+            if (composer.outfit) data.actions.editOutfit(composer.outfit.id, values);
+            else data.actions.createOutfit(values);
+            setComposer(null);
+          }}
+        />
       )}
     </section>
   );

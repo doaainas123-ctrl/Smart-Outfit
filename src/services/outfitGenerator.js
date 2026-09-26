@@ -51,6 +51,7 @@ const LAYERED_OCCASIONS = ['Work', 'Gathering', 'Travel'];
  * exact 100, neighbouring 78, unrelated 55.
  */
 function styleScore(item, style) {
+  if (style === 'All' || item.style === 'All') return 100;   // any style / versatile item
   if (item.style === style) return 100;
   if ((STYLE_NEIGHBOURS[style] || []).includes(item.style)) return 78;
   return 55;
@@ -136,7 +137,7 @@ export function generateOutfits({ items, occasion = 'University', style = 'Casua
         mood,
         season,
         notes: [...colourFit.notes,
-          moodFit >= 95 ? `Matches a ${mood.toLowerCase()} mood` : `Leans ${mood.toLowerCase()}`, styleFit >= 90 ? `Reads as ${style.toLowerCase()}` : `Close to ${style.toLowerCase()}`]
+          moodFit >= 95 ? `Matches a ${mood.toLowerCase()} mood` : `Leans ${mood.toLowerCase()}`, style === 'All' ? 'Mixes freely across styles' : styleFit >= 90 ? `Reads as ${style.toLowerCase()}` : `Close to ${style.toLowerCase()}`]
       });
     });
   });

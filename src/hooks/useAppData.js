@@ -99,6 +99,9 @@ export function useAppData() {
       setState((current) => repository.setPlannerEntry(current, date, id));
     },
     toggleFavourite: (id) => update(repository.toggleFavourite, id),
+    createOutfit: (values) => update(repository.createCustomOutfit, values),
+    editOutfit: (id, values) => update(repository.updateOutfit, id, values),
+    removePost: (id) => update(repository.removePost, id),
     togglePublished: (id) => update(repository.togglePublished, id),
     deleteOutfit: (id) => update(repository.deleteOutfit, id),
 

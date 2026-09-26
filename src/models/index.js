@@ -1,3 +1,20 @@
+/**
+ * Domain model for Smart Outfit.
+ *
+ * These factory functions are the JavaScript equivalent of the classes listed
+ * in Table 4.1 of the report (User, ClothingItem, Outfit, OutfitItem,
+ * PlannerEntry). Plain objects are used instead of ES classes so that every
+ * record can be serialized to JSON and written straight to localStorage
+ * (see services/storageService.js).
+ *
+ * Relationships (section 4.4):
+ *   User 1 -- * ClothingItem
+ *   User 1 -- * Outfit
+ *   Outfit * -- * ClothingItem   (through OutfitItem)
+ *   User 1 -- * PlannerEntry
+ *   PlannerEntry * -- 1 Outfit
+ */
+
 /** Categories a clothing item can belong to. */
 export const CATEGORIES = ['Top', 'Bottom', 'Dress', 'Shoes', 'Outerwear', 'Accessory'];
 
@@ -12,10 +29,16 @@ export const DRESS_BASE = ['Dress', 'Shoes'];                    // dress base
 export const OPTIONAL_CATEGORIES = ['Outerwear', 'Accessory'];
 
 export const STYLES = ['Casual', 'Formal', 'Sporty', 'Classic'];
+
+/**
+ * Style choices shown in the generator and the Add-item form.
+ * 'All' on an item = it goes with every style; 'All' in the generator = any style.
+ */
+export const STYLE_CHOICES = ['All', ...STYLES];
 export const SEASONS = ['All', 'Summer', 'Winter', 'Spring', 'Autumn'];
 export const OCCASIONS = ['EveryDay', 'University', 'Work', 'Gathering', 'Sport', 'Travel'];
 
-/** Mood the user is dressing for — a second axis alongside style. */
+/** Mood the user is dressing for â€” a second axis alongside style. */
 export const MOODS = ['Bright', 'Calm', 'Bold', 'Soft', 'Energetic'];
 
 /** Skin undertones used by the colour-matching service. */

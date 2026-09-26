@@ -41,7 +41,7 @@ export default function Planner({ data }) {
       </div>
 
       {!state.outfits.length && (
-        <p className="empty muted">Like or save an outfit first — the planner assigns your saved outfits to days.</p>
+        <p className="empty muted">Plan a look from <b>Outfit → Favourite outfits → Add to planner</b>.</p>
       )}
 
       <div className="grid-week">
@@ -52,18 +52,7 @@ export default function Planner({ data }) {
             <article className={`card day ${date === today ? 'day-today' : ''}`} key={date}>
               <div className="card-kicker">{WEEK_DAYS[index]}</div>
               <div className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{short(date)}</div>
-              <select
-                className="input"
-                value={outfit ? outfit.id : ''}
-                onChange={(event) => (event.target.value
-                  ? actions.planOutfit(date, event.target.value)
-                  : actions.clearPlan(date))}
-              >
-                <option value="">— empty —</option>
-                {state.outfits.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
-                ))}
-              </select>
+              {!outfit && <div className="day-empty muted">Empty</div>}
               {outfit && (
                 <>
                   {/* the planned look itself: each clothing item's photo (or colour) */}
@@ -75,7 +64,10 @@ export default function Planner({ data }) {
                       <ItemImage key={piece.id || index} item={piece} hex={data.hex(piece.color)} />
                     ))}
                   </div>
-                  <div className="note">{outfit.occasion} · {outfit.style}</div>
+                  <div className="note"><b>{outfit.name}</b><br />{outfit.occasion} · {outfit.style}</div>
+                  <button type="button" className="btn btn-ghost" style={{ alignSelf: 'start' }} onClick={() => actions.clearPlan(date)}>
+                    Remove
+                  </button>
                 </>
               )}
             </article>

@@ -1,4 +1,3 @@
-
 /**
  * Community — the shared feed. Each post shows its author avatar, a follow
  * button, the look with a meaningful name, and a like button that copies the
@@ -20,7 +19,7 @@ export default function Community({ data }) {
 
   return (
     <section className="screen">
-      <h1 className="h1">Community 🏙️</h1>
+      <h1 className="h1">Community 🌷</h1>
 
       <div className="row bar">
         <div className="field" style={{ flex: '1 1 220px' }}>
@@ -82,9 +81,15 @@ export default function Community({ data }) {
                 <button type="button" className="btn btn-primary" onClick={() => data.actions.likePost(post.id)}>
                   {post.liked ? '♥ In favourites' : '♡ Like'}
                 </button>
-                <span className="muted" style={{ fontSize: 12 }}>
-                  {post.liked ? 'Saved to your favourite outfits' : 'A like saves it to your favourites'}
-                </span>
+                {post.mine ? (
+                  <button type="button" className="btn btn-ghost" onClick={() => data.actions.removePost(post.id)}>
+                    Remove post
+                  </button>
+                ) : (
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {post.liked ? 'Saved to your favourite outfits' : 'A like saves it to your favourites'}
+                  </span>
+                )}
               </div>
             </article>
           ))}
