@@ -9,39 +9,47 @@
 import { useState } from 'react';
 import { CATEGORIES, OCCASIONS, STYLES, UNDERTONES } from '../models/index.js';
 import ItemImage from './ItemImage.jsx';
+import { useLang } from '../i18n/LanguageContext.jsx';
 
 export default function Community({ data }) {
   const [filters, setFilters] = useState({
     query: '', occasion: 'All', style: 'All', category: 'All', undertone: data.state.user.undertone
   });
   const set = (key) => (event) => setFilters((current) => ({ ...current, [key]: event.target.value }));
-  const posts = data.filterCommunity(filters);
+  const { t, label, post: show } = useLang();
+  // Search is done here on the displayed (possibly Arabic) name.
+  const query = filters.query.trim().toLowerCase();
+  const posts = data.filterCommunity({ ...filters, query: '' })
+    .map(show)
+    .filter((post) => !query || post.outfitName.toLowerCase().includes(query));
 
   return (
     <section className="screen">
-      <h1 className="h1">Community 🌷</h1>
+      <h1 className="h1">{t('cm.title')}</h1>
 
       <div className="row bar">
         <div className="field" style={{ flex: '1 1 220px' }}>
-          <label htmlFor="c-q">Search outfits</label>
-          <input id="c-q" className="input" value={filters.query} onChange={set('query')} placeholder="outfit name" />
+          <label htmlFor="c-q">{t('cm.search')}</label>
+          <input id="c-q" className="input" value={filters.query} onChange={set('query')} placeholder={t('cm.searchPh')} />
         </div>
         {[['occasion', OCCASIONS], ['style', STYLES], ['category', CATEGORIES], ['undertone', UNDERTONES]].map(([key, options]) => (
           <div className="field" key={key}>
-            <label htmlFor={`c-${key}`}>{key[0].toUpperCase() + key.slice(1)}</label>
+            <label htmlFor={`c-${key}`}>{t(key)}</label>
             <select id={`c-${key}`} className="input" value={filters[key]} onChange={set(key)}>
-              <option>All</option>
-              {options.map((option) => <option key={option}>{option}</option>)}
+              <option value="All">{t('all')}</option>
+              {options.map((option) => (
+                <option key={option} value={option}>{label({ occasion: 'occ', category: 'cat', undertone: 'tone', style: 'style' }[key], option)}</option>
+              ))}
             </select>
           </div>
         ))}
       </div>
       <p className="muted" style={{ marginTop: -12 }}>
-        Undertone is pre-set to your own ({data.state.user.undertone}); the search box matches outfit names.
+        {t('cm.note', { tone: label('tone', data.state.user.undertone) })}
       </p>
 
       {posts.length === 0 ? (
-        <p className="empty muted">No shared outfits match this search.</p>
+        <p className="empty muted">{t('cm.none')}</p>
       ) : (
         <div className="grid grid-wide">
           {posts.map((post) => (
@@ -51,9 +59,9 @@ export default function Community({ data }) {
                   {post.authorInitials}
                 </span>
                 <div>
-                  <div style={{ fontSize: 14 }}>{post.mine ? `${post.authorName} (you)` : post.authorName}</div>
+                  <div style={{ fontSize: 14 }}>{post.mine ? t('cm.you', { name: post.authorName }) : post.authorName}</div>
                   <div className="muted" style={{ fontSize: 12 }}>
-                    {post.occasion} · {post.style} · {post.undertone} undertone
+                    {label('occ', post.occasion)} · {label('style', post.style)} · {t('cm.tone', { tone: label('tone', post.undertone) })}
                   </div>
                 </div>
                 <button
@@ -62,7 +70,7 @@ export default function Community({ data }) {
                   disabled={post.mine}
                   onClick={() => data.actions.toggleFollow(post.authorName)}
                 >
-                  {post.mine ? 'Your post' : post.following ? 'Following' : 'Follow'}
+                  {post.mine ? t('cm.yours') : post.following ? t('cm.following') : t('cm.follow')}
                 </button>
               </div>
 
@@ -75,19 +83,19 @@ export default function Community({ data }) {
               </div>
 
               <h3 className="h2" style={{ fontSize: 21, margin: '0 0 4px' }}>{post.outfitName}</h3>
-              <div className="muted" style={{ fontSize: 12 }}>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</div>
+              <div className="muted" style={{ fontSize: 12 }}>{t('likes', { n: post.likes })}</div>
 
               <div className="actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
                 <button type="button" className="btn btn-primary" onClick={() => data.actions.likePost(post.id)}>
-                  {post.liked ? '♥ In favourites' : '♡ Like'}
+                  {post.liked ? t('cm.inFavs') : t('like')}
                 </button>
                 {post.mine ? (
                   <button type="button" className="btn btn-ghost" onClick={() => data.actions.removePost(post.id)}>
-                    Remove post
+                    {t('cm.removePost')}
                   </button>
                 ) : (
                   <span className="muted" style={{ fontSize: 12 }}>
-                    {post.liked ? 'Saved to your favourite outfits' : 'A like saves it to your favourites'}
+                    {post.liked ? t('cm.saved') : t('cm.likeSaves')}
                   </span>
                 )}
               </div>

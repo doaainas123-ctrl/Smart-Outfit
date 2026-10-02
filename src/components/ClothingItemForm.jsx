@@ -4,9 +4,10 @@
  * whole record still fits the JSON/localStorage design of section 4.5.
  */
 import { useState } from 'react';
-import { CATEGORIES, SEASONS, STYLES } from '../models/index.js';
+import { CATEGORIES, SEASONS, STYLE_CHOICES } from '../models/index.js';
 import { COLOR_KEYS, colour } from '../services/colourMatchingService.js';
 import { prepareItemImage, detectColour, IMAGE_WIDTH, IMAGE_HEIGHT } from '../services/imageService.js';
+import { useLang } from '../i18n/LanguageContext.jsx';
 
 const BLANK = { name: '', category: 'Top', color: 'black', style: 'Casual', season: 'All', image: '' };
 
@@ -14,6 +15,7 @@ export default function ClothingItemForm({ onSubmit, onCancel, initial }) {
   const [values, setValues] = useState({ ...BLANK, ...initial });
   const [error, setError] = useState('');
   const [detected, setDetected] = useState('');   // colour read from the photo
+  const { t, label, msg } = useLang();
 
   const set = (key) => (event) => setValues((current) => ({ ...current, [key]: event.target.value }));
 
@@ -29,13 +31,13 @@ export default function ClothingItemForm({ onSubmit, onCancel, initial }) {
       setDetected(color);
       setError('');
     } catch (problem) {
-      setError(problem.message);
+      setError(msg(problem.message));
     }
   }
 
   function submit(event) {
     event.preventDefault();
-    if (!values.name.trim()) { setError('Give the item a name so you can find it later.'); return; }
+    if (!values.name.trim()) { setError(t('f.needName')); return; }
     setError('');
     onSubmit(values);
     setValues({ ...BLANK });
@@ -44,34 +46,36 @@ export default function ClothingItemForm({ onSubmit, onCancel, initial }) {
 
   return (
     <form className="card" onSubmit={submit}>
-      <div className="card-kicker">Add clothing item</div>
+      <div className="card-kicker">{t('f.kicker')}</div>
       <div className="grid" style={{ marginTop: 'var(--space-2)' }}>
         <div className="field">
-          <label htmlFor="item-name">Name</label>
-          <input id="item-name" className="input" value={values.name} onChange={set('name')} placeholder="White cotton shirt" />
+          <label htmlFor="item-name">{t('name')}</label>
+          <input id="item-name" className="input" value={values.name} onChange={set('name')} placeholder={t('f.namePh')} />
         </div>
         <div className="field">
-          <label htmlFor="item-category">Category</label>
+          <label htmlFor="item-category">{t('category')}</label>
           <select id="item-category" className="input" value={values.category} onChange={set('category')}>
-            {CATEGORIES.map((option) => <option key={option}>{option}</option>)}
+            {CATEGORIES.map((option) => <option key={option} value={option}>{label('cat', option)}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="item-color">Colour</label>
+          <label htmlFor="item-color">{t('colour')}</label>
           <select id="item-color" className="input" value={values.color} onChange={set('color')}>
-            {COLOR_KEYS.map((key) => <option key={key} value={key}>{colour(key).label}</option>)}
+            {COLOR_KEYS.map((key) => <option key={key} value={key}>{label('color', key)}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="item-style">Style</label>
+          <label htmlFor="item-style">{t('style')}</label>
           <select id="item-style" className="input" value={values.style} onChange={set('style')}>
-            {STYLES.map((option) => <option key={option}>{option}</option>)}
+            {STYLE_CHOICES.map((option) => (
+              <option key={option} value={option}>{label('style', option)}</option>
+            ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="item-season">Season</label>
+          <label htmlFor="item-season">{t('season')}</label>
           <select id="item-season" className="input" value={values.season} onChange={set('season')}>
-            {SEASONS.map((option) => <option key={option}>{option}</option>)}
+            {SEASONS.map((option) => <option key={option} value={option}>{label('season', option)}</option>)}
           </select>
         </div>
       </div>
@@ -79,33 +83,32 @@ export default function ClothingItemForm({ onSubmit, onCancel, initial }) {
       <div className="row" style={{ alignItems: 'center', gap: 20, marginTop: 'var(--space-4)' }}>
         <div className="upload-frame">
           {values.image
-            ? <img src={values.image} alt="Preview" />
-            : <span className="muted" style={{ fontSize: 12 }}>Photo preview<br />3 : 4</span>}
+            ? <img src={values.image} alt={t('f.preview')} />
+            : <span className="muted" style={{ fontSize: 12 }}>{t('f.preview')}<br />3 : 4</span>}
         </div>
         <div className="field" style={{ flex: '1 1 240px' }}>
-          <label htmlFor="item-image">Photo (optional)</label>
+          <label htmlFor="item-image">{t('f.photo')}</label>
           <input id="item-image" className="input" type="file" accept="image/jpeg,image/png,image/webp" onChange={readImage} />
           <p className="muted" style={{ fontSize: 12, lineHeight: 1.6, margin: '8px 0 0' }}>
-            Best result: a <b>portrait photo (3:4)</b> of the single item, centred on a plain light background.
-            JPG or PNG, up to 10 MB — it is resized to {IMAGE_WIDTH} × {IMAGE_HEIGHT} px automatically.
+            {t('f.hint', { w: IMAGE_WIDTH, h: IMAGE_HEIGHT })}
           </p>
           {detected && (
             <p className="note" style={{ color: 'var(--color-accent-700)', margin: '8px 0 0' }}>
-              🎨 Colour detected from the photo: <b>{colour(detected).label}</b> — change it above if it isn't right.
+              {t('f.detected', { c: label('color', detected) })}
             </p>
           )}
           {values.image && (
             <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', marginTop: 6 }}
               onClick={() => { setValues((current) => ({ ...current, image: '' })); setDetected(''); }}>
-              Remove photo
+              {t('f.removePhoto')}
             </button>
           )}
         </div>
       </div>
       {error && <p className="note" style={{ color: 'var(--color-accent-700)' }}>{error}</p>}
       <div className="row" style={{ marginTop: 'var(--space-3)' }}>
-        <button type="submit" className="btn btn-primary">Save item</button>
-        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
+        <button type="submit" className="btn btn-primary">{t('f.save')}</button>
+        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>{t('cancel')}</button>}
       </div>
     </form>
   );

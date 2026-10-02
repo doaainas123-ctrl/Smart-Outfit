@@ -7,17 +7,20 @@ import { STYLES, UNDERTONES } from '../models/index.js';
 import { COLOR_KEYS } from '../services/colourMatchingService.js';
 import { Swatch } from './Onboarding.jsx';
 import ItemImage from './ItemImage.jsx';
+import { CountUp } from './Motion.jsx';
+import { useLang } from '../i18n/LanguageContext.jsx';
 
 export default function ProfileScreen({ data, onSignOut }) {
   const { state, actions, stats, myPosts } = data;
   const initial = (state.user.name || '?').slice(0, 1).toUpperCase();
+  const { t, label } = useLang();
 
   const counters = [
-    { label: 'Items', value: stats.items },
-    { label: 'Favourites', value: stats.favourites },
-    { label: 'Days planned', value: stats.planned },
-    { label: 'Likes', value: stats.likes },
-    { label: 'Followers', value: stats.followers }
+    { label: t('pr.items'), value: stats.items },
+    { label: t('pr.favs'), value: stats.favourites },
+    { label: t('pr.days'), value: stats.planned },
+    { label: t('pr.likes'), value: stats.likes },
+    { label: t('pr.followers'), value: stats.followers }
   ];
 
   return (
@@ -26,15 +29,15 @@ export default function ProfileScreen({ data, onSignOut }) {
         <span className="avatar avatar-lg">{initial}</span>
         <div style={{ flex: '1 1 260px', display: 'grid', gap: 12 }}>
           <div className="field">
-            <label htmlFor="p-name">Name</label>
+            <label htmlFor="p-name">{t('name')}</label>
             <input id="p-name" className="input" value={state.user.name} onChange={(event) => actions.updateUser({ name: event.target.value })} />
           </div>
           <div className="field">
-            <label htmlFor="p-email">Email</label>
+            <label htmlFor="p-email">{t('email')}</label>
             <input id="p-email" className="input" value={state.user.email} onChange={(event) => actions.updateUser({ email: event.target.value })} />
           </div>
           <div className="field">
-            <label>Undertone</label>
+            <label>{t('undertone')}</label>
             <div className="row" style={{ gap: 18, marginTop: 6 }}>
               {UNDERTONES.map((option) => (
                 <label className="radio" key={option}>
@@ -44,13 +47,13 @@ export default function ProfileScreen({ data, onSignOut }) {
                     checked={state.user.undertone === option}
                     onChange={() => actions.updateUser({ undertone: option })}
                   />
-                  <span className="dot" />{option}
+                  <span className="dot" />{label('tone', option)}
                 </label>
               ))}
             </div>
           </div>
           <div className="field">
-            <label>Favourite colours</label>
+            <label>{t('pr.colours')}</label>
             <div className="row" style={{ gap: 8, marginTop: 6 }}>
               {COLOR_KEYS.map((key) => {
                 const current = state.user.preferences.favouriteColors || [];
@@ -71,14 +74,14 @@ export default function ProfileScreen({ data, onSignOut }) {
             </div>
           </div>
           <div className="field">
-            <label htmlFor="p-style">Preferred style</label>
+            <label htmlFor="p-style">{t('pr.style')}</label>
             <select
               id="p-style"
               className="input"
               value={state.user.preferences.favouriteStyle}
               onChange={(event) => actions.updateUser({ preferences: { ...state.user.preferences, favouriteStyle: event.target.value } })}
             >
-              {STYLES.map((option) => <option key={option}>{option}</option>)}
+              {STYLES.map((option) => <option key={option} value={option}>{label('style', option)}</option>)}
             </select>
           </div>
         </div>
@@ -87,22 +90,22 @@ export default function ProfileScreen({ data, onSignOut }) {
       <div className="statband">
         {counters.map((counter) => (
           <div key={counter.label}>
-            <div className="big" style={{ fontSize: 30 }}>{counter.value}</div>
+            <div className="big" style={{ fontSize: 30 }}><CountUp value={counter.value} /></div>
             <div className="muted kicker" style={{ fontSize: 12, letterSpacing: '.1em', marginTop: 4 }}>{counter.label}</div>
           </div>
         ))}
       </div>
 
       <div>
-        <h2 className="h2">My community</h2>
-        <p className="muted" style={{ margin: '4px 0 18px' }}>The outfits you have published to the feed.</p>
+        <h2 className="h2">{t('pr.community')}</h2>
+        <p className="muted" style={{ margin: '4px 0 18px' }}>{t('pr.communityLead')}</p>
         {myPosts.length === 0 ? (
-          <p className="empty muted">You have not published an outfit yet — publish one from your favourites.</p>
+          <p className="empty muted">{t('pr.none')}</p>
         ) : (
           <div className="grid">
             {myPosts.map((post) => (
               <article className="card" key={post.id}>
-                <div className="card-kicker">{post.occasion} · {post.style}</div>
+                <div className="card-kicker">{label('occ', post.occasion)} · {label('style', post.style)}</div>
                 <h3 className="card-title" style={{ margin: '6px 0 12px' }}>{post.outfitName}</h3>
                 <div className="item-row">
                   {data.postPieces(post).map((piece, index) => (
@@ -110,7 +113,7 @@ export default function ProfileScreen({ data, onSignOut }) {
                   ))}
                 </div>
                 <div className="muted" style={{ fontSize: 12, marginTop: 12 }}>
-                  {post.likes} {post.likes === 1 ? 'like' : 'likes'}
+                  {t('likes', { n: post.likes })}
                 </div>
               </article>
             ))}
@@ -120,7 +123,7 @@ export default function ProfileScreen({ data, onSignOut }) {
 
       <div>
         <hr className="hr" />
-        <button type="button" className="btn btn-primary" onClick={onSignOut}>Sign out</button>
+        <button type="button" className="btn btn-primary" onClick={onSignOut}>{t('pr.signOut')}</button>
       </div>
     </section>
   );

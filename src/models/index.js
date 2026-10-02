@@ -41,8 +41,26 @@ export const OCCASIONS = ['EveryDay', 'University', 'Work', 'Gathering', 'Sport'
 /** Mood the user is dressing for â€” a second axis alongside style. */
 export const MOODS = ['Bright', 'Calm', 'Bold', 'Soft', 'Energetic'];
 
+/** Which base shape the generator should build. */
+export const OUTFIT_SHAPES = ['Any', 'Separates', 'Dress'];
+export const SHAPE_LABELS = { Any: 'Any', Separates: 'Top + bottom', Dress: 'Dress' };
+
+/** Whether looks get an outerwear / accessory piece. */
+export const EXTRAS_MODES = ['Include', 'Auto', 'None'];
+export const EXTRAS_LABELS = { Include: 'Include accessories', Auto: 'Auto (by occasion)', None: 'No extras' };
+
 /** Skin undertones used by the colour-matching service. */
 export const UNDERTONES = ['Warm', 'Cool', 'Neutral'];
+
+/**
+ * Local calendar date as 'YYYY-MM-DD'.
+ * Do NOT use toISOString() for dates: it converts to UTC, so in Saudi Arabia
+ * (UTC+3) local midnight becomes the previous day and the planner shifts by one.
+ */
+export function localIso(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+}
 
 /** Days used by the weekly planner, starting on Sunday (Saudi working week). */
 export const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -88,14 +106,15 @@ export function createUser({ id = newId(), name = '', email = '', undertone = 'N
  * @property {string} season    one of SEASONS
  * @property {string} image     data URL or remote URL; '' when none supplied
  * @property {boolean} available false hides the item from the generator (laundry etc.)
+ * @property {string} createdAt  'YYYY-MM-DD' the item was added (for the 30-day reminder)
  */
 
 /** Create a ClothingItem record. @returns {ClothingItem} */
 export function createClothingItem({
   id = newId(), userId, name = '', category = 'Top', color = 'black',
-  style = 'Casual', season = 'All', image = '', available = true
+  style = 'Casual', season = 'All', image = '', available = true, createdAt = localIso()
 } = {}) {
-  return { id, userId, name: name.trim(), category, color, style, season, image, available };
+  return { id, userId, name: name.trim(), category, color, style, season, image, available, createdAt };
 }
 
 /**

@@ -1,0 +1,87 @@
+/**
+ * Shops shown in the Home "Shop the world" grid.
+ * Each entry: English name, Arabic name, official website, tier.
+ * Brand names are set in type (no logos are copied); clicking opens the
+ * shop's own website in a new tab.
+ */
+export const SHOPS = [
+    { name: 'Shein', ar: 'شي إن', url: 'https://www.shein.com', tier: 'street' },
+    { name: 'Zara', ar: 'زارا', url: 'https://www.zara.com', tier: 'street' },
+    { name: 'Bershka', ar: 'بيرشكا', url: 'https://www.bershka.com', tier: 'street' },
+    { name: 'Pull&Bear', ar: 'بول آند بير', url: 'https://www.pullandbear.com', tier: 'street' },
+    { name: 'Stradivarius', ar: 'ستراديفاريوس', url: 'https://www.stradivarius.com', tier: 'street' },
+    { name: 'H&M', ar: 'إتش آند إم', url: 'https://www2.hm.com', tier: 'street' },
+    { name: 'Mango', ar: 'مانجو', url: 'https://shop.mango.com', tier: 'street' },
+    { name: 'Uniqlo', ar: 'يونيكلو', url: 'https://www.uniqlo.com', tier: 'street' },
+    { name: 'Massimo Dutti', ar: 'ماسيمو دوتي', url: 'https://www.massimodutti.com', tier: 'street' },
+    { name: 'COS', ar: 'كوس', url: 'https://www.cos.com', tier: 'street' },
+    { name: '& Other Stories', ar: 'آند أذر ستوريز', url: 'https://www.stories.com', tier: 'street' },
+    { name: 'Forever 21', ar: 'فوريفر 21', url: 'https://www.forever21.com', tier: 'street' },
+    { name: 'Gap', ar: 'غاب', url: 'https://www.gap.com', tier: 'street' },
+    { name: 'Next', ar: 'نكست', url: 'https://www.next.co.uk', tier: 'street' },
+    { name: 'River Island', ar: 'ريفر آيلاند', url: 'https://www.riverisland.com', tier: 'street' },
+    { name: 'New Look', ar: 'نيو لوك', url: 'https://www.newlook.com', tier: 'street' },
+    { name: 'Primark', ar: 'بريمارك', url: 'https://www.primark.com', tier: 'street' },
+    { name: 'Nike', ar: 'نايكي', url: 'https://www.nike.com', tier: 'sport' },
+    { name: 'Adidas', ar: 'أديداس', url: 'https://www.adidas.com', tier: 'sport' },
+    { name: 'Puma', ar: 'بوما', url: 'https://www.puma.com', tier: 'sport' },
+    { name: 'Under Armour', ar: 'أندر آرمور', url: 'https://www.underarmour.com', tier: 'sport' },
+    { name: 'New Balance', ar: 'نيو بالانس', url: 'https://www.newbalance.com', tier: 'sport' },
+    { name: 'Reebok', ar: 'ريبوك', url: 'https://www.reebok.com', tier: 'sport' },
+    { name: 'Gucci', ar: 'غوتشي', url: 'https://www.gucci.com', tier: 'luxury' },
+    { name: 'Prada', ar: 'برادا', url: 'https://www.prada.com', tier: 'luxury' },
+    { name: 'Dior', ar: 'ديور', url: 'https://www.dior.com', tier: 'luxury' },
+    { name: 'Chanel', ar: 'شانيل', url: 'https://www.chanel.com', tier: 'luxury' },
+    { name: 'Louis Vuitton', ar: 'لويس فويتون', url: 'https://www.louisvuitton.com', tier: 'luxury' },
+    { name: 'Burberry', ar: 'بربري', url: 'https://www.burberry.com', tier: 'luxury' },
+    { name: 'Versace', ar: 'فيرساتشي', url: 'https://www.versace.com', tier: 'luxury' },
+    { name: 'Valentino', ar: 'فالنتينو', url: 'https://www.valentino.com', tier: 'luxury' },
+    { name: 'Balenciaga', ar: 'بالنسياغا', url: 'https://www.balenciaga.com', tier: 'luxury' },
+    { name: 'Saint Laurent', ar: 'سان لوران', url: 'https://www.ysl.com', tier: 'luxury' },
+    { name: 'Dolce & Gabbana', ar: 'دولتشي آند غابانا', url: 'https://www.dolcegabbana.com', tier: 'luxury' },
+    { name: 'Armani', ar: 'أرماني', url: 'https://www.armani.com', tier: 'luxury' },
+    { name: "ASOS", ar: 'أسوس', url: 'https://www.asos.com', tier: 'street' },
+    { name: "Namshi", ar: 'نمشي', url: 'https://www.namshi.com', tier: 'street' },
+    { name: "Ounass", ar: 'أناس', url: 'https://www.ounass.com', tier: 'luxury' },
+    { name: "Max Fashion", ar: 'ماكس فاشن', url: 'https://www.maxfashion.com', tier: 'street' },
+    { name: "Splash", ar: 'سبلاش', url: 'https://www.splashfashions.com', tier: 'street' },
+    { name: "Centrepoint", ar: 'سنتربوينت', url: 'https://www.centrepointstores.com', tier: 'street' },
+    { name: "Levi's", ar: 'ليفايس', url: 'https://www.levi.com', tier: 'street' },
+    { name: "Tommy Hilfiger", ar: 'تومي هيلفيغر', url: 'https://www.tommy.com', tier: 'street' },
+    { name: "Calvin Klein", ar: 'كالفن كلاين', url: 'https://www.calvinklein.com', tier: 'street' },
+    { name: "Ralph Lauren", ar: 'رالف لورين', url: 'https://www.ralphlauren.com', tier: 'street' },
+    { name: "Lacoste", ar: 'لاكوست', url: 'https://www.lacoste.com', tier: 'street' },
+    { name: "American Eagle", ar: 'أمريكان إيغل', url: 'https://www.ae.com', tier: 'street' },
+    { name: "Abercrombie & Fitch", ar: 'أبركرومبي آند فيتش', url: 'https://www.abercrombie.com', tier: 'street' },
+    { name: "Hollister", ar: 'هوليستر', url: 'https://www.hollisterco.com', tier: 'street' },
+    { name: "Mavi", ar: 'مافي', url: 'https://www.mavi.com', tier: 'street' },
+    { name: "Skechers", ar: 'سكيتشرز', url: 'https://www.skechers.com', tier: 'sport' },
+    { name: "Converse", ar: 'كونفرس', url: 'https://www.converse.com', tier: 'sport' },
+    { name: "Vans", ar: 'فانز', url: 'https://www.vans.com', tier: 'sport' },
+    { name: "Asics", ar: 'أسيكس', url: 'https://www.asics.com', tier: 'sport' },
+    { name: "The North Face", ar: 'ذا نورث فيس', url: 'https://www.thenorthface.com', tier: 'sport' },
+    { name: "Lululemon", ar: 'لولوليمون', url: 'https://shop.lululemon.com', tier: 'sport' },
+    { name: "Fila", ar: 'فيلا', url: 'https://www.fila.com', tier: 'sport' },
+    { name: "Hugo Boss", ar: 'هوغو بوس', url: 'https://www.hugoboss.com', tier: 'luxury' },
+    { name: "Michael Kors", ar: 'مايكل كورس', url: 'https://www.michaelkors.com', tier: 'luxury' },
+    { name: "Coach", ar: 'كوتش', url: 'https://www.coach.com', tier: 'luxury' },
+    { name: "Max Mara", ar: 'ماكس مارا', url: 'https://www.maxmara.com', tier: 'luxury' },
+    { name: "Fendi", ar: 'فندي', url: 'https://www.fendi.com', tier: 'luxury' },
+    { name: "Givenchy", ar: 'جيفنشي', url: 'https://www.givenchy.com', tier: 'luxury' },
+    { name: "Bottega Veneta", ar: 'بوتيغا فينيتا', url: 'https://www.bottegaveneta.com', tier: 'luxury' },
+    { name: "Hermès", ar: 'هيرمس', url: 'https://www.hermes.com', tier: 'luxury' },
+    { name: "Celine", ar: 'سيلين', url: 'https://www.celine.com', tier: 'luxury' },
+    { name: "Loewe", ar: 'لويفي', url: 'https://www.loewe.com', tier: 'luxury' },
+    { name: "Miu Miu", ar: 'ميو ميو', url: 'https://www.miumiu.com', tier: 'luxury' },
+    { name: "Alexander McQueen", ar: 'ألكسندر ماكوين', url: 'https://www.alexandermcqueen.com', tier: 'luxury' },
+    { name: "Jacquemus", ar: 'جاكموس', url: 'https://www.jacquemus.com', tier: 'luxury' }
+  ];
+  
+  /** Shops suggested next to a wardrobe gap, by missing category. */
+  export const SHOPS_FOR_GAP = {
+    Top: ['Zara', 'H&M', 'Uniqlo'],
+    Bottom: ['Pull&Bear', 'Mango', 'Gap'],
+    Shoes: ['Nike', 'Adidas', 'New Balance']
+  };
+  
+  export const shopByName = (name) => SHOPS.find((shop) => shop.name === name);

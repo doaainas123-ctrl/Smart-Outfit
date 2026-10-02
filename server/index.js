@@ -15,6 +15,7 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from './db.js';
+import { tryOn } from './tryon.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -113,7 +114,8 @@ app.get('/api/state', requireAuth, async (req, res, next) => {
       user: { id: userId, name: user.name, email: user.email, undertone: user.undertone, preferences: user.preferences },
       clothingItems: items.rows.map((r) => ({
         id: r.id, userId, name: r.name, category: r.category, color: r.color,
-        style: r.style, season: r.season, image: r.image, available: r.available
+        style: r.style, season: r.season, image: r.image, available: r.available,
+        ...(r.created_at ? { createdAt: r.created_at } : {})
       })),
       outfits: outfits.rows.map((r) => ({
         id: r.id, userId, name: r.name, occasion: r.occasion, style: r.style, mood: r.mood,
@@ -165,10 +167,10 @@ app.put('/api/state', requireAuth, async (req, res, next) => {
     const itemIds = new Set();
     for (const [position, item] of (state.clothingItems || []).entries()) {
       await client.query(
-        'INSERT INTO clothing_items (user_id, id, position, name, category, color, style, season, image, available) ' +
-        'VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT DO NOTHING',
+        'INSERT INTO clothing_items (user_id, id, position, name, category, color, style, season, image, available, created_at) ' +
+        'VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT DO NOTHING',
         [uid, item.id, position, item.name, item.category, item.color, item.style,
-          item.season || 'All', item.image || '', item.available !== false]
+          item.season || 'All', item.image || '', item.available !== false, item.createdAt || null]
       );
       itemIds.add(item.id);
     }
@@ -259,5 +261,8 @@ app.use((error, _req, res, _next) => {
   console.error(error);
   res.status(500).json({ error: 'Server error — check the server console.' });
 });
+
+/* AI try-on on a fashion mannequin (needs OPENAI_API_KEY in .env) */
+app.post('/api/tryon', express.json({ limit: '25mb' }), tryOn);
 
 app.listen(PORT, () => console.log('Smart Outfit API on http://localhost:' + PORT));

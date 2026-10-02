@@ -26,23 +26,30 @@ export function updateClothingItem(state, id, patch) {
 }
 
 /**
- * Delete a clothing item and cascade: any outfit that used it loses the
- * join record, and outfits left with fewer than two items are removed
- * together with their planner entries.
+ * Delete a clothing item and cascade.
+ * Only the outfits that CONTAINED the item are affected: they lose the join
+ * record, and if what is left is no longer a complete look (checkLook) the
+ * outfit is removed together with its planner entries. Outfits that never
+ * used the item — including looks saved from the community, which have no
+ * join records — are left untouched.
  */
 export function deleteClothingItem(state, id) {
+  const clothingItems = state.clothingItems.filter((item) => item.id !== id);
   const outfitItems = state.outfitItems.filter((link) => link.clothingItemId !== id);
-  const surviving = new Set(
-    state.outfits
-      .map((outfit) => outfit.id)
-      .filter((outfitId) => outfitItems.filter((link) => link.outfitId === outfitId).length >= 2)
-  );
+  const affected = new Set(state.outfitItems.filter((link) => link.clothingItemId === id).map((link) => link.outfitId));
+  const broken = new Set([...affected].filter((outfitId) => {
+    const rest = outfitItems
+      .filter((link) => link.outfitId === outfitId)
+      .map((link) => clothingItems.find((item) => item.id === link.clothingItemId))
+      .filter(Boolean);
+    return checkLook(rest) !== '';
+  }));
   return {
     ...state,
-    clothingItems: state.clothingItems.filter((item) => item.id !== id),
-    outfitItems: outfitItems.filter((link) => surviving.has(link.outfitId)),
-    outfits: state.outfits.filter((outfit) => surviving.has(outfit.id)),
-    plannerEntries: state.plannerEntries.filter((entry) => surviving.has(entry.outfitId))
+    clothingItems,
+    outfitItems: outfitItems.filter((link) => !broken.has(link.outfitId)),
+    outfits: state.outfits.filter((outfit) => !broken.has(outfit.id)),
+    plannerEntries: state.plannerEntries.filter((entry) => !broken.has(entry.outfitId))
   };
 }
 
@@ -332,4 +339,20 @@ export function removePost(state, postId) {
     outfits: state.outfits.map((outfit) =>
       outfit.id === post.sourceOutfitId ? { ...outfit, published: false } : outfit)
   };
+}
+
+/**
+ * Automation: plan several days at once.
+ * plans = [{ date, suggestion, name }] — each suggestion is saved as a
+ * favourite outfit and put on its day (days that are already planned are
+ * left untouched).
+ */
+export function autoPlanWeek(state, plans) {
+  return plans.reduce((current, { date, suggestion, name }) => {
+    if (current.plannerEntries.some((entry) => entry.date === date)) return current;
+    const saved = saveOutfit(current, suggestion, name);
+    const id = saved.lastSavedOutfitId;
+    const withFav = { ...saved, outfits: saved.outfits.map((o) => (o.id === id ? { ...o, favourite: true } : o)) };
+    return setPlannerEntry(withFav, date, id);
+  }, state);
 }

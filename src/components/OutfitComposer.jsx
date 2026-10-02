@@ -7,10 +7,12 @@
  * generator, so a hand-made look is judged the same way.
  */
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CATEGORIES, OCCASIONS, STYLE_CHOICES } from '../models/index.js';
 import { evaluateOutfit } from '../services/colourMatchingService.js';
 import { checkLook } from '../services/wardrobeRepository.js';
 import ItemImage from './ItemImage.jsx';
+import { useLang } from '../i18n/LanguageContext.jsx';
 
 export default function OutfitComposer({ data, outfit, onClose, onSave }) {
   const startIds = outfit ? data.getOutfitItems(outfit.id).map((item) => item.id) : [];
@@ -19,6 +21,7 @@ export default function OutfitComposer({ data, outfit, onClose, onSave }) {
   const [occasion, setOccasion] = useState(outfit ? outfit.occasion : 'EveryDay');
   const [style, setStyle] = useState(outfit ? outfit.style : 'All');
   const [error, setError] = useState('');
+  const { t, label, note, msg } = useLang();
 
   const wardrobe = data.state.clothingItems;
   const chosen = itemIds.map((id) => wardrobe.find((item) => item.id === id)).filter(Boolean);
@@ -42,45 +45,46 @@ export default function OutfitComposer({ data, outfit, onClose, onSave }) {
 
   function save() {
     const problem = checkLook(chosen);
-    if (problem) { setError(problem); return; }
+    if (problem) { setError(msg(problem)); return; }
     onSave({ name: name.trim() || chosen.map((item) => item.name).join(' + '), itemIds, occasion, style });
   }
 
-  return (
+  // Rendered into <body> so page animations (transforms) can never trap the fixed backdrop.
+  return createPortal(
     <div className="dialog-backdrop" onClick={onClose}>
       <div className="dialog composer" onClick={(event) => event.stopPropagation()}>
         <div className="row-between">
-          <h2 className="h2">{outfit ? 'Edit outfit ✏️' : 'Make your own outfit ✂️'}</h2>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Close</button>
+          <h2 className="h2">{outfit ? t('c2.edit') : t('c2.new')}</h2>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>{t('close')}</button>
         </div>
 
         <div className="row">
           <div className="field" style={{ flex: '1 1 220px' }}>
-            <label htmlFor="c-name">Outfit name</label>
-            <input id="c-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Friday coffee look" />
+            <label htmlFor="c-name">{t('c2.name')}</label>
+            <input id="c-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('c2.namePh')} />
           </div>
           <div className="field">
-            <label htmlFor="c-occ">Occasion</label>
+            <label htmlFor="c-occ">{t('occasion')}</label>
             <select id="c-occ" className="input" value={occasion} onChange={(e) => setOccasion(e.target.value)}>
-              {OCCASIONS.map((option) => <option key={option}>{option}</option>)}
+              {OCCASIONS.map((option) => <option key={option} value={option}>{label('occ', option)}</option>)}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="c-style">Style</label>
+            <label htmlFor="c-style">{t('style')}</label>
             <select id="c-style" className="input" value={style} onChange={(e) => setStyle(e.target.value)}>
-              {STYLE_CHOICES.map((option) => <option key={option} value={option}>{option === 'All' ? 'All styles' : option}</option>)}
+              {STYLE_CHOICES.map((option) => <option key={option} value={option}>{label('style', option)}</option>)}
             </select>
           </div>
         </div>
 
-        {wardrobe.length === 0 && <p className="empty muted">Your wardrobe is empty — add items first 👗</p>}
+        {wardrobe.length === 0 && <p className="empty muted">{t('c2.empty')}</p>}
 
         {CATEGORIES.map((category) => {
           const items = wardrobe.filter((item) => item.category === category);
           if (!items.length) return null;
           return (
             <div key={category}>
-              <div className="card-kicker" style={{ marginBottom: 8 }}>{category}</div>
+              <div className="card-kicker" style={{ marginBottom: 8 }}>{label('cat', category)}</div>
               <div className="pick-grid">
                 {items.map((item) => (
                   <button
@@ -102,13 +106,14 @@ export default function OutfitComposer({ data, outfit, onClose, onSave }) {
         <div className="composer-foot">
           <div style={{ flex: 1, minWidth: 0 }}>
             {preview
-              ? <div className="note"><span className="score" style={{ fontSize: 22 }}>{preview.score}</span> · {preview.notes[0]}</div>
-              : <div className="muted">Pick at least two items to see the score.</div>}
+              ? <div className="note"><span className="score" style={{ fontSize: 22 }}>{preview.score}</span> · {note(preview.notes[0])}</div>
+              : <div className="muted">{t('c2.pick2')}</div>}
             {error && <p className="note" style={{ color: 'var(--color-accent-700)', margin: '6px 0 0' }}>{error}</p>}
           </div>
-          <button type="button" className="btn btn-primary" onClick={save}>{outfit ? 'Save changes' : 'Save outfit'}</button>
+          <button type="button" className="btn btn-primary" onClick={save}>{outfit ? t('c2.saveChanges') : t('c2.save')}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

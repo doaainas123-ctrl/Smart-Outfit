@@ -7,14 +7,13 @@
  * size: 'full' (fills its column) | 'thumb' (40 px wide, for lists)
  */
 export default function ItemImage({ item, hex, size = 'full' }) {
-    const className = size === 'thumb' ? 'item-img item-thumb' : 'item-img';
-    if (item && item.image) {
-      return (
-        <div className={className} title={item.name}>
-          <img src={item.image} alt={item.name} />
-        </div>
-      );
-    }
-    return <div className={className} title={item ? item.name : ''} style={{ background: hex }} />;
+  const className = size === 'thumb' ? 'item-img item-thumb' : 'item-img';
+  if (item && item.image) {
+    return (
+      <div className={className} title={item.name}>
+        <img src={item.image} alt={item.name} />
+      </div>
+    );
   }
-  
+  return <div className={className} title={item ? item.name : ''} style={{ background: hex }} />;
+}

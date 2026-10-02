@@ -7,76 +7,110 @@
  * favourite, so a liked look is always a favourite look (requirement).
  */
 import { useState } from 'react';
-import { MOODS, OCCASIONS, STYLE_CHOICES } from '../models/index.js';
+import { localIso, MOODS, OCCASIONS, SEASONS, STYLE_CHOICES, OUTFIT_SHAPES, EXTRAS_MODES } from '../models/index.js';
+import { useLang } from '../i18n/LanguageContext.jsx';
+import { useWeather } from '../hooks/useWeather.js';
 import ItemImage from './ItemImage.jsx';
 import OutfitComposer from './OutfitComposer.jsx';
+import Mannequin from './Mannequin.jsx';
+import { useEffect } from 'react';
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => localIso();
 
-/** ISO date as "Fri 25/9". */
-function dayLabel(iso) {
-  const d = new Date(iso + 'T12:00:00');
-  return d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
-}
 
 export default function OutfitScreen({ data }) {
-  const [request, setRequest] = useState({ occasion: 'University', style: 'Casual', mood: 'Calm', season: 'All' });
+  const [request, setRequest] = useState({ occasion: 'University', style: 'Casual', mood: 'Calm', season: 'All', shape: 'Any', extras: 'Include' });
   const [result, setResult] = useState(null);
   const [open, setOpen] = useState({});
   const [flash, setFlash] = useState({});
   const [composer, setComposer] = useState(null);   // null | { outfit: null | Outfit }
   const [planning, setPlanning] = useState({});     // outfitId -> chosen ISO date
-  const set = (key) => (event) => setRequest((current) => ({ ...current, [key]: event.target.value }));
+  const [seasonByUser, setSeasonByUser] = useState(false);
+  const [tryOn, setTryOn] = useState(null);   // { items, title } shown on the mannequin
+  const gender = data.state.user.preferences?.gender || 'Female';
+  // Coming from Home's "Try them on": jump to the favourites and open the first one.
+  useEffect(() => {
+    if (sessionStorage.getItem('smartOutfit.tryOn') !== '1') return;
+    sessionStorage.removeItem('smartOutfit.tryOn');
+    const first = data.state.outfits.find((o) => o.favourite);
+    setTimeout(() => {
+      const el = document.getElementById('favs');
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+      if (first) setTryOn({ title: first.name, items: data.getOutfitItems(first.id).length ? data.getOutfitItems(first.id) : data.postPieces(first) });
+    }, 350);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const { t, L, ar, label, note, lookName, formatDate } = useLang();
+  const weather = useWeather();
+  const set = (key) => (event) => {
+    if (key === 'season') setSeasonByUser(true);
+    setRequest((current) => ({ ...current, [key]: event.target.value }));
+  };
+  // Automation: today's weather picks the season until the user changes it.
+  const autoSeason = !seasonByUser && weather.status === 'ok' ? weather.season : null;
+  const effective = autoSeason ? { ...request, season: autoSeason } : request;
 
   function say(id, message) {
     setFlash((current) => ({ ...current, [id]: message }));
     setTimeout(() => setFlash((current) => ({ ...current, [id]: '' })), 2600);
   }
 
-  function name(suggestion) {
-    const style = suggestion.style === 'All' ? 'look' : suggestion.style.toLowerCase();
-    return `${suggestion.mood} ${style} for ${suggestion.occasion.toLowerCase()}`;
-  }
+  const name = (suggestion) => lookName(suggestion);
+  const missingLabel = (entry) => (entry.startsWith('or a') ? t('o.orDress') : label('cat', entry));
 
   const favourites = data.state.outfits.filter((outfit) => outfit.favourite);
   const message = !result
-    ? 'Pick a style and a mood, then press Generate.'
+    ? t('o.pick')
     : result.missing.length
-      ? `Add at least one item in: ${result.missing.join(', ')} — a look needs a top + bottom + shoes, or a dress + shoes.`
-      : result.suggestions.length ? '' : 'No combination matched those choices.';
+      ? t('o.missing', { list: result.missing.map(missingLabel).join(ar ? '، ' : ', ') })
+      : result.suggestions.length ? '' : t('o.noMatch');
 
   return (
     <section className="screen">
-      <h1 className="h1" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)', lineHeight: 1.12 }}>A good day to get dressed ☀️</h1>
+      <h1 className="h1" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)', lineHeight: 1.12 }}>{t('o.title')}</h1>
 
       <article className="card" style={{ padding: 28 }}>
-        <h2 className="h2">Your next outfit, waiting!! ✨</h2>
+        <h2 className="h2">{t('o.box')}</h2>
         <p className="muted" style={{ margin: '8px 0 22px' }}>
-          Choose a style and a mood; every combination in your wardrobe is scored on colour harmony,
-          your undertone, style and season.
+          {t('o.lead')}
         </p>
         <div className="row">
-          {[['style', STYLE_CHOICES], ['mood', MOODS], ['occasion', OCCASIONS]].map(([key, options]) => (
+          {[
+            ['style', t('style'), STYLE_CHOICES, 'style'],
+            ['mood', t('mood'), MOODS, 'mood'],
+            ['occasion', t('occasion'), OCCASIONS, 'occ'],
+            ['season', t('season'), SEASONS, 'season'],
+            ['shape', t('o.shape'), OUTFIT_SHAPES, 'shape'],
+            ['extras', t('o.extras'), EXTRAS_MODES, 'extras']
+          ].map(([key, title, options, table]) => (
             <div className="field" key={key}>
-              <label htmlFor={`g-${key}`}>{key[0].toUpperCase() + key.slice(1)}</label>
-              <select id={`g-${key}`} className="input" value={request[key]} onChange={set(key)}>
+              <label htmlFor={`g-${key}`}>{title}</label>
+              <select id={`g-${key}`} className="input" value={effective[key]} onChange={set(key)}>
                 {options.map((option) => (
-                  <option key={option} value={option}>{key === 'style' && option === 'All' ? 'All styles' : option}</option>
+                  <option key={option} value={option}>{label(table, option)}</option>
                 ))}
               </select>
             </div>
           ))}
-          <button type="button" className="btn btn-primary" onClick={() => setResult(data.generate(request))}>Generate</button>
+          <button type="button" className="btn btn-primary" onClick={() => setResult(data.generate(effective))}>{t('o.generate')}</button>
         </div>
+        {autoSeason && (
+          <p className="note" style={{ color: 'var(--color-accent-700)', margin: '14px 0 0' }}>
+            ☁️ {t('o.wxSeason', { season: label('season', autoSeason), seasonDef: L.seasonDef?.[autoSeason], temp: weather.temp })}
+          </p>
+        )}
+        {/* no dress in the wardrobe: shown right under the Generate button */}
+        {!data.state.clothingItems.some((item) => item.category === 'Dress') && (effective.shape === 'Dress' || effective.shape === 'Any') && (
+          <p className="notice-red">👗 {t('o.noDress')}</p>
+        )}
       </article>
 
       <article className="card row-between" style={{ padding: 24 }}>
         <div>
-          <h2 className="h2" style={{ fontSize: 22 }}>Prefer to style it yourself?</h2>
-          <p className="muted" style={{ margin: '6px 0 0' }}>Pick pieces from your wardrobe and save them as your own outfit.</p>
+          <h2 className="h2" style={{ fontSize: 22 }}>{t('o.own')}</h2>
+          <p className="muted" style={{ margin: '6px 0 0' }}>{t('o.ownLead')}</p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => setComposer({ outfit: null })}>
-          Make my own outfit ✂️
+          {t('o.ownBtn')}
         </button>
       </article>
 
@@ -89,7 +123,7 @@ export default function OutfitScreen({ data }) {
             <article className="card" key={suggestion.id}>
               <div className="row-between" style={{ alignItems: 'baseline' }}>
                 <div>
-                  <div className="card-kicker">{suggestion.occasion} · {suggestion.style} · {suggestion.mood}</div>
+                  <div className="card-kicker">{label('occ', suggestion.occasion)} · {label('style', suggestion.style)} · {label('mood', suggestion.mood)}</div>
                   <h3 className="card-title" style={{ margin: '6px 0 0' }}>{name(suggestion)}</h3>
                 </div>
                 <span className="score">{suggestion.score}</span>
@@ -108,7 +142,7 @@ export default function OutfitScreen({ data }) {
                 className="btn btn-secondary btn-block"
                 onClick={() => setOpen((current) => ({ ...current, [suggestion.id]: !current[suggestion.id] }))}
               >
-                {open[suggestion.id] ? 'Hide clothing items' : 'Clothing items'}
+                {open[suggestion.id] ? t('o.hideItems') : t('o.items')}
               </button>
 
               {open[suggestion.id] && (
@@ -117,32 +151,33 @@ export default function OutfitScreen({ data }) {
                     <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid var(--color-divider)', paddingBottom: 8 }}>
                       <ItemImage item={item} hex={data.hex(item.color)} size="thumb" />
                       <span style={{ flex: 1, fontSize: 14 }}>{item.name}</span>
-                      <span className="muted" style={{ fontSize: 12 }}>{item.category}</span>
-                      <button type="button" className="btn btn-ghost" onClick={() => data.actions.renameItem(item)}>Edit</button>
+                      <span className="muted" style={{ fontSize: 12 }}>{label('cat', item.category)}</span>
+                      <button type="button" className="btn btn-ghost" onClick={() => data.actions.renameItem(item, t('f.rename'))}>{t('edit')}</button>
                     </div>
                   ))}
                 </div>
               )}
 
-              <ul className="note muted" style={{ paddingLeft: 18, margin: '14px 0 0' }}>
-                {suggestion.notes.map((note) => <li key={note}>{note}</li>)}
+              <ul className="note muted" style={{ paddingInlineStart: 18, margin: '14px 0 0' }}>
+                {suggestion.notes.map((text) => <li key={text}>{note(text)}</li>)}
               </ul>
 
               <div className="actions">
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => { data.actions.likeSuggestion({ ...suggestion, name: name(suggestion) }); say(suggestion.id, 'Added to your favourite outfits.'); }}
+                  onClick={() => { data.actions.likeSuggestion({ ...suggestion, name: name(suggestion) }); say(suggestion.id, t('o.likedMsg')); }}
                 >
-                  {liked ? '♥ Liked' : '♡ Like'}
+                  {liked ? t('liked') : t('like')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => { data.actions.planSuggestion({ ...suggestion, name: name(suggestion) }); say(suggestion.id, 'Saved to favourites and planned for today.'); }}
+                  onClick={() => { data.actions.planSuggestion({ ...suggestion, name: name(suggestion) }); say(suggestion.id, t('o.plannedMsg')); }}
                 >
-                  Add to plan
+                  {t('o.plan')}
                 </button>
+                <button type="button" className="btn btn-ghost" onClick={() => setTryOn({ title: name(suggestion), items: suggestion.items })}>{t('mq.try')}</button>
               </div>
               {flash[suggestion.id] && (
                 <p className="note" style={{ color: 'var(--color-accent-700)', margin: '10px 0 0' }}>{flash[suggestion.id]}</p>
@@ -155,12 +190,12 @@ export default function OutfitScreen({ data }) {
       {favourites.length > 0 && (
         <div>
           <hr className="hr" />
-          <h2 className="h2">Favourite outfits 🤍</h2>
-          <p className="muted" style={{ margin: '4px 0 18px' }}>Everything you liked here or in the community.</p>
+          <h2 className="h2" id="favs">{t('o.favs')}</h2>
+          <p className="muted" style={{ margin: '4px 0 18px' }}>{t('o.favsLead')}</p>
           <div className="grid">
             {favourites.map((outfit) => (
               <article className="card" key={outfit.id}>
-                <div className="card-kicker">{outfit.occasion} · {outfit.style}</div>
+                <div className="card-kicker">{label('occ', outfit.occasion)} · {label('style', outfit.style)}</div>
                 <h3 className="card-title" style={{ margin: '6px 0 12px' }}>{outfit.name}</h3>
                 <div className="item-row">
                   {data.getOutfitItems(outfit.id).length
@@ -174,7 +209,7 @@ export default function OutfitScreen({ data }) {
                 </div>
                 {planning[outfit.id] !== undefined ? (
                   <div className="plan-pick">
-                    <label className="muted" htmlFor={`plan-${outfit.id}`}>Which day?</label>
+                    <label className="muted" htmlFor={`plan-${outfit.id}`}>{t('o.whichDay')}</label>
                     <input
                       id={`plan-${outfit.id}`}
                       type="date"
@@ -183,7 +218,7 @@ export default function OutfitScreen({ data }) {
                       onChange={(e) => setPlanning((current) => ({ ...current, [outfit.id]: e.target.value }))}
                     />
                     {data.state.plannerEntries.some((entry) => entry.date === planning[outfit.id]) && (
-                      <span className="muted" style={{ fontSize: 12 }}>That day already has an outfit — it will be replaced.</span>
+                      <span className="muted" style={{ fontSize: 12 }}>{t('o.replace')}</span>
                     )}
                     <div className="row">
                       <button
@@ -192,15 +227,15 @@ export default function OutfitScreen({ data }) {
                         disabled={!planning[outfit.id]}
                         onClick={() => {
                           data.actions.planOutfit(planning[outfit.id], outfit.id);
-                          say(outfit.id, 'Planned for ' + dayLabel(planning[outfit.id]) + ' 🗓️');
+                          say(outfit.id, t('o.plannedFor', { day: formatDate(planning[outfit.id]) }));
                           setPlanning((current) => { const next = { ...current }; delete next[outfit.id]; return next; });
                         }}
                       >
-                        Save to planner
+                        {t('o.savePlan')}
                       </button>
                       <button type="button" className="btn btn-ghost"
                         onClick={() => setPlanning((current) => { const next = { ...current }; delete next[outfit.id]; return next; })}>
-                        Cancel
+                        {t('cancel')}
                       </button>
                     </div>
                   </div>
@@ -208,13 +243,14 @@ export default function OutfitScreen({ data }) {
                   <div className="row" style={{ marginTop: 14, gap: 6 }}>
                     <button type="button" className="btn btn-secondary"
                       onClick={() => setPlanning((current) => ({ ...current, [outfit.id]: todayIso() }))}>
-                      Add to planner
+                      {t('o.addPlanner')}
                     </button>
-                    <button type="button" className="btn btn-ghost" onClick={() => setComposer({ outfit })}>Edit</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => setTryOn({ title: outfit.name, items: data.getOutfitItems(outfit.id).length ? data.getOutfitItems(outfit.id) : data.postPieces(outfit) })}>{t('mq.try')}</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => setComposer({ outfit })}>{t('edit')}</button>
                     <button type="button" className="btn btn-ghost" onClick={() => data.actions.togglePublished(outfit.id)}>
-                      {outfit.published ? 'Unpublish' : 'Publish'}
+                      {outfit.published ? t('o.unpublish') : t('o.publish')}
                     </button>
-                    <button type="button" className="btn btn-ghost" onClick={() => data.actions.toggleFavourite(outfit.id)}>Remove</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => data.actions.toggleFavourite(outfit.id)}>{t('remove')}</button>
                   </div>
                 )}
                 {flash[outfit.id] && (
@@ -225,6 +261,7 @@ export default function OutfitScreen({ data }) {
           </div>
         </div>
       )}
+      {tryOn && <Mannequin items={tryOn.items} title={tryOn.title} gender={gender} hex={data.hex} onClose={() => setTryOn(null)} />}
       {composer && (
         <OutfitComposer
           data={data}
