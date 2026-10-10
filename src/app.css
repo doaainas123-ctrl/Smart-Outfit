@@ -777,20 +777,26 @@ html[dir="rtl"] .word-track { animation-name: marquee-rtl; }
 .fit-body > span { position: absolute; left: 50%; transform: translateX(-50%); background: #e4ddd1; }
 .fb-head { top: 3%; width: 13%; aspect-ratio: 4 / 5; border-radius: 50%; }
 .fb-neck { top: 10.5%; width: 5%; height: 3%; }
-.fb-torso { top: 13%; width: 40%; height: 34%; border-radius: 40% 40% 24% 24% / 16% 16% 30% 30%; }
+.fb-torso { top: 13%; width: 40%; height: 30%; border-radius: 40% 40% 24% 24% / 16% 16% 30% 30%; }
 .fit-male .fb-torso { width: 46%; border-radius: 26% 26% 22% 22% / 12% 12% 30% 30%; }
-.fb-leg { top: 45%; width: 11%; height: 44%; border-radius: 40% 40% 18% 18%; }
+.fb-arm { top: 16%; width: 9%; height: 35%; border-radius: 50% 50% 45% 45%; }
+.fb-arm-left { left: 27% !important; transform: rotate(8deg) !important; }
+.fb-arm-right { left: 64% !important; transform: rotate(-8deg) !important; }
+.fb-leg { top: 43%; width: 11%; height: 44%; border-radius: 40% 40% 18% 18%; }
 .fb-l { margin-left: -7%; } .fb-r { margin-left: 7%; }
 .fb-base { bottom: 3%; width: 34%; height: 1.6%; border-radius: 99px; background: #2c2a28 !important; }
 .fit-piece { position: absolute; left: 50%; transform: translateX(-50%); display: grid; place-items: center; }
 .fit-piece img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.fit-img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.3s ease; }
+.fit-img-top { transform: scale (1.08); object-position: center top; }
 .fit-swatch { width: 80%; height: 90%; border-radius: 18px; box-shadow: inset 0 -12px 24px rgba(0,0,0,.12); }
-.fit-top { top: 11%; width: 64%; height: 35%; z-index: 3; }
-.fit-coat { top: 10%; width: 82%; height: 42%; z-index: 2; opacity: .96; }
-.fit-coat + .fit-top, .fit-coat ~ .fit-top { width: 50%; }
-.fit-legs { top: 42%; width: 50%; height: 44%; z-index: 1; }
+.fit-top { top: 10%; width: 48%; height: 34%; z-index: 3; }
+.fit-coat { top: 5%; width: 68%; height: 38%; z-index: 5; opacity: .96; }
+.fit-coat + .fit-top, .fit-coat ~ .fit-top { width: 38%; }
+.fit-legs { top: 32%; width: 50%; height: 44%; z-index: 1; }
+.fit-coat ~ .fit-legs { width: 40%; }
 .fit-dress { top: 11%; width: 70%; height: 70%; z-index: 2; }
-.fit-feet { top: 84%; width: 46%; height: 12%; z-index: 4; }
+.fit-feet { top: 76%; width: 42%; height: 10%; z-index: 4; }
 .fit-acc { top: 12%; left: 82%; width: 22%; height: 14%; z-index: 5; }
 .fit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .fit-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; font-size: 15px; }

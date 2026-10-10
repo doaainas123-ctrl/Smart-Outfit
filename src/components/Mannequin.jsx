@@ -9,19 +9,50 @@
  * The silhouette follows the gender from the preferences form.
  * Items without a photo are shown as a soft block in their colour.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { removeBackground } from '../services/imageService.js';
 
 /** AI images made in this session, per outfit + view (so a second open is instant and free). */
 const aiCache = new Map();
 import { useLang } from '../i18n/LanguageContext.jsx';
 
 function Piece({ item, zone, hex }) {
+  const [displayImage, setDisplayImage] = useState(item.image || '');
+
+  useEffect(() => {
+    let active = true;
+
+    if (!item.image) {
+      setDisplayImage('');
+      return;
+    }
+
+    removeBackground(item.image).then((cleanImage) => {
+      if (active) {
+        setDisplayImage(cleanImage);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [item.image]);
+
   return (
     <div className={`fit-piece fit-${zone}`} title={item.name}>
-      {item.image
-        ? <img src={item.image} alt={item.name || ''} />
-        : <span className="fit-swatch" style={{ background: hex(item.color) }} />}
+      {displayImage ? (
+        <img
+          src={displayImage}
+          alt={item.name || ''}
+          className={`fit-img fit-img-${zone}`}
+        />
+      ) : (
+        <span
+          className="fit-swatch"
+          style={{ background: hex(item.color) }}
+        />
+      )}
     </div>
   );
 }
@@ -89,6 +120,7 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
           <div className={`fit-form ${male ? 'fit-male' : 'fit-female'}`}>
             <div className="fit-body" aria-hidden="true">
               <span className="fb-head" /><span className="fb-neck" /><span className="fb-torso" />
+              <span className="fb-arm fb-arm-left" /><span className="fb-arm fb-arm-right" />
               <span className="fb-leg fb-l" /><span className="fb-leg fb-r" /><span className="fb-base" />
             </div>
             {zones.map(([zone, item]) => <Piece key={zone} item={item} zone={zone} hex={hex} />)}
