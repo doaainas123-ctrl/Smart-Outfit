@@ -14,7 +14,6 @@ import { createPortal } from 'react-dom';
 import { removeBackground } from '../services/imageService.js';
 
 /** AI images made in this session, per outfit + view (so a second open is instant and free). */
-const aiCache = new Map();
 import { useLang } from '../i18n/LanguageContext.jsx';
 
 function Piece({ item, zone, hex }) {
@@ -62,36 +61,7 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
   const male = gender === 'Male';
   const find = (category) => items.find((item) => item.category === category);
   const dress = find('Dress');
-  const cacheKey = (view) => title + '|' + gender + '|' + view + '|' + items.map((i) => i.id || i.name).join(',');
-  const [view, setView] = useState('front');
-  const [ai, setAi] = useState(() => aiCache.get(cacheKey('front')) || '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
 
-  async function generate(nextView = view) {
-    setView(nextView); setError('');
-    const cached = aiCache.get(cacheKey(nextView));
-    if (cached) { setAi(cached); return; }
-    setBusy(true); setAi('');
-    try {
-      const res = await fetch('/api/tryon', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          gender, view: nextView,
-          items: items.map(({ category, name, color, image }) => ({ category, name, color, image }))
-        })
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || 'The server is not running.');
-      aiCache.set(cacheKey(nextView), json.image);
-      setAi(json.image);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
   const zones = [
     ['coat', find('Outerwear')],
     ['legs', dress ? null : find('Bottom')],
@@ -112,34 +82,23 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
           <button type="button" className="btn btn-ghost" onClick={onClose}>{t('close')}</button>
         </div>
         <div className="fit-stage">
-          {ai || busy ? (
-            <div className="ai-shot">
-              {busy ? <div className="ai-wait"><span className="ai-spin" />{t('ai.wait')}</div> : <img src={ai} alt={title} />}
-            </div>
-          ) : (
           <div className={`fit-form ${male ? 'fit-male' : 'fit-female'}`}>
-            <div className="fit-body" aria-hidden="true">
-              <span className="fb-head" /><span className="fb-neck" /><span className="fb-torso" />
-              <span className="fb-arm fb-arm-left" /><span className="fb-arm fb-arm-right" />
-              <span className="fb-leg fb-l" /><span className="fb-leg fb-r" /><span className="fb-base" />
-            </div>
-            {zones.map(([zone, item]) => <Piece key={zone} item={item} zone={zone} hex={hex} />)}
+          <div className="fit-body" aria-hidden="true">
+            <span className="fb-head" />
+            <span className="fb-neck" />
+            <span className="fb-torso" />
+            <span className="fb-arm fb-arm-left" />
+            <span className="fb-arm fb-arm-right" />
+            <span className="fb-leg fb-l" />
+            <span className="fb-leg fb-r" />
+            <span className="fb-base" />
           </div>
-          )}
+
+          {zones.map(([zone, item]) => (
+            <Piece key={zone} item={item} zone={zone} hex={hex} />
+          ))}
+        </div>
           <div style={{ display: 'grid', gap: 18 }}>
-          <div className="ai-box">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => generate(view)}>
-              {busy ? t('ai.busy') : t('ai.go')}
-            </button>
-            <div className="row" style={{ gap: 6 }}>
-              {['front', 'side', 'back'].map((v) => (
-                <button key={v} type="button" disabled={busy}
-                  className={`chip ${view === v && ai ? 'chip-on' : ''}`} onClick={() => generate(v)}>{t('ai.' + v)}</button>
-              ))}
-            </div>
-            {error && <p className="notice-red" style={{ margin: 0 }}>{error}</p>}
-            <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t('ai.note')}</p>
-          </div>
           <ul className="fit-list">
             {items.map((item) => (
               <li key={item.id || item.name}>
