@@ -16,6 +16,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from './db.js';
 import { tryOn } from './tryon.js';
+import { registerEmailRoutes } from './emailCodes.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -261,6 +262,9 @@ app.use((error, _req, res, _next) => {
   console.error(error);
   res.status(500).json({ error: 'Server error — check the server console.' });
 });
+
+/* Email verification + forgotten password (6-digit codes) */
+registerEmailRoutes(app, pool);
 
 /* AI try-on on a fashion mannequin (needs OPENAI_API_KEY in .env) */
 app.post('/api/tryon', express.json({ limit: '25mb' }), tryOn);

@@ -102,7 +102,7 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
             <div className="row" style={{ gap: 6 }}>
               {['front', 'side', 'back'].map((v) => (
                 <button key={v} type="button" disabled={busy}
-                  className={`chip ${view === v && ai ? 'chip-on' : ''}`} onClick={() => generate(v)}>{t('ai.' + v)}</button>
+                  className={`ai-view ${view === v && ai ? 'ai-view-on' : ''}`} onClick={() => generate(v)}>{t('ai.' + v)}</button>
               ))}
             </div>
             {error && <p className="notice-red" style={{ margin: 0 }}>{error}</p>}

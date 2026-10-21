@@ -806,3 +806,14 @@ html[dir="rtl"] .word-track { animation-name: marquee-rtl; }
 .ai-box { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-divider); border-radius: 14px; }
 .chip { padding: 6px 14px; border-radius: 99px; border: 1px solid var(--color-divider); background: transparent; font: inherit; font-size: 13px; cursor: pointer; color: inherit; }
 .chip-on { border-color: var(--color-accent-700); color: var(--color-accent-700); }
+.ai-view { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; padding: 7px 14px;
+  border-radius: 99px; border: 1px solid var(--color-divider); background: transparent; font: inherit; font-size: 13px; line-height: 1; color: inherit; cursor: pointer; }
+.ai-view:hover { border-color: var(--color-accent-700); }
+.ai-view-on { border-color: var(--color-accent-700); color: var(--color-accent-700); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.ai-view:disabled { opacity: .5; cursor: default; }
+
+/* sign in: forgot password + email code */
+.link-btn { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--color-accent-700); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:disabled { opacity: .5; cursor: default; }
+.code-input { font-size: 26px; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; }
+.auth-info { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; color: #2e6b3a; background: #eef6ee; border: 1px solid #b9d8bd; }
