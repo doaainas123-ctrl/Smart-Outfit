@@ -1,55 +1,44 @@
-/*Mannequin — "try it on" as a styled outfit board on a dress form.*/
+/**
+ * Mannequin — "try it on".
+ *
+ * 1. Free view: each garment photo (background removed) is placed on its body
+ *    zone over a soft mannequin silhouette that follows the user's gender.
+ *      Outerwear → behind the top · Top → chest · Bottom → legs
+ *      Dress → chest to knees · Shoes → feet · Accessory → beside the shoulder
+ * 2. AI view: "Generate realistic mannequin" sends the outfit to the server
+ *    (/api/tryon → Gemini) and shows the photo it creates. Front / Side / Back
+ *    make the other views. Results are kept for this session (instant + free
+ *    the second time). "Back to mannequin" returns to the free view.
+ */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { removeBackground } from '../services/imageService.js';
 import { useLang } from '../i18n/LanguageContext.jsx';
-import { removeBackground, runVirtualTryOnHuggingFace } from '../services/imageService.js';
+
+/** AI images made in this session, per outfit + gender + view. */
+const aiCache = new Map();
 
 function Piece({ item, zone, hex }) {
   const [displayImage, setDisplayImage] = useState(item.image || '');
 
   useEffect(() => {
     let active = true;
-
-    if (!item.image) {
-      setDisplayImage('');
-      return;
-    }
-
-    removeBackground(item.image).then((cleanImage) => {
-      if (active) {
-        setDisplayImage(cleanImage);
-      }
-    });
-
-    return () => {
-      active = false;
-    };
+    if (!item.image) { setDisplayImage(''); return undefined; }
+    removeBackground(item.image).then((cleanImage) => { if (active) setDisplayImage(cleanImage); });
+    return () => { active = false; };
   }, [item.image]);
 
   return (
     <div className={`fit-piece fit-${zone}`} title={item.name}>
-      {displayImage ? (
-        <img
-          src={displayImage}
-          alt={item.name || ''}
-          className={`fit-img fit-img-${zone}`}
-        />
-      ) : (
-        <span
-          className="fit-swatch"
-          style={{ background: hex(item.color) }}
-        />
-      )}
+      {displayImage
+        ? <img src={displayImage} alt={item.name || ''} className={`fit-img fit-img-${zone}`} />
+        : <span className="fit-swatch" style={{ background: hex(item.color) }} />}
     </div>
   );
 }
 
 export default function Mannequin({ items, title, gender = 'Female', hex, onClose }) {
   const { t, label } = useLang();
-  const [busy, setBusy] = useState(false);
-  const [view, setView] = useState('front');
-  const [ai, setAi] = useState(null);
-  const [error, setError] = useState(null);
   const male = gender === 'Male';
   const find = (category) => items.find((item) => item.category === category);
   const dress = find('Dress');
@@ -63,36 +52,39 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
     ['acc', find('Accessory')]
   ].filter(([, item]) => item);
 
-  // دالة توليد الصورة المتوافقة مع الزوايا الثلاث
-  const generate = async (selectedView) => {
-    setView(selectedView);
+  // ---- AI try-on state ----
+  const cacheKey = (v) => [title, gender, v, items.map((i) => i.id || i.name).join(',')].join('|');
+  const [view, setView] = useState('front');
+  const [ai, setAi] = useState('');          // data URL of the AI photo, '' = free mannequin
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function generate(nextView = view) {
+    setView(nextView);
+    setError('');
+    const cached = aiCache.get(cacheKey(nextView));
+    if (cached) { setAi(cached); return; }
     setBusy(true);
-    setError(null);
-
     try {
-      const activeItem = items.find((i) => i.image);
-
-      if (!activeItem || !activeItem.image) {
-        throw new Error(t('mq.error_no_image') || 'يرجى اختيار قطعة ملابس تحتوي على صورة أولاً.');
-      }
-
-      const modelImageUrl = male 
-        ? 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80' 
-        : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80';
-
-      const generatedImageUrl = await runVirtualTryOnHuggingFace({
-        modelImageUrl: modelImageUrl,
-        garmentImageUrl: activeItem.image,
-        category: selectedView === 'front' ? 'upper_body' : 'full_body'
+      const res = await fetch('/api/tryon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gender,
+          view: nextView,
+          items: items.map(({ category, name, color, image }) => ({ category, name, color, image }))
+        })
       });
-
-      setAi(generatedImageUrl);
-    } catch (err) {
-      setError(err.message || 'حدث خطأ أثناء التوليد');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || t('ai.noServer'));
+      aiCache.set(cacheKey(nextView), json.image);
+      setAi(json.image);
+    } catch (e) {
+      setError(e.message === 'Failed to fetch' ? t('ai.noServer') : e.message);
     } finally {
       setBusy(false);
     }
-  };
+  }
 
   return createPortal(
     <div className="dialog-backdrop" onClick={onClose}>
@@ -104,32 +96,17 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
           </div>
           <button type="button" className="btn btn-ghost" onClick={onClose}>{t('close')}</button>
         </div>
+
         <div className="fit-stage">
-          
-          {/* عرض النتيجة أو المانكان العادي */}
-          {ai ? (
-            <div className="ai-result-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '400px', background: '#fafafa', borderRadius: '12px', padding: '15px', border: '1px solid #eaeaea' }}>
-              <div style={{ width: '260px', height: '380px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: '10px', background: '#fff', boxShadow: '0 4px 10px rgba(0,0,0,0.06)' }}>
-                <img 
-                  src={ai} 
-                  alt="AI Virtual Try-On Result" 
-                  style={{ 
-                    width: '100%', 
-                    height: '100%', 
-                    objectFit: 'contain' 
-                  }} 
-                />
-              </div>
-              <p className="muted" style={{ marginTop: '12px', fontSize: '13px', fontWeight: '500' }}>
-                ✨ {t('ai.success_msg') || `تم توليد العرض (${view}) بالذكاء الاصطناعي بنجاح`}
-              </p>
-              <button 
-                type="button" 
-                onClick={() => setAi(null)} 
-                style={{ marginTop: '8px', fontSize: '12px', padding: '6px 14px', cursor: 'pointer', background: '#222', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '500' }}
-              >
-                {t('ai.back_to_mannequin') || 'العودة للمانكان العادي'}
-              </button>
+          {busy ? (
+            <div className="ai-shot">
+              <div className="ai-wait"><span className="ai-spin" />{t('ai.wait')}</div>
+            </div>
+          ) : ai ? (
+            <div style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>
+              <div className="ai-shot"><img src={ai} alt={title} /></div>
+              <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t('ai.success_msg')}</p>
+              <button type="button" className="btn btn-secondary" onClick={() => setAi('')}>{t('ai.back_to_mannequin')}</button>
             </div>
           ) : (
             <div className={`fit-form ${male ? 'fit-male' : 'fit-female'}`}>
@@ -143,74 +120,36 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
                 <span className="fb-leg fb-r" />
                 <span className="fb-base" />
               </div>
-
-              {zones.map(([zone, item]) => (
-                <Piece key={zone} item={item} zone={zone} hex={hex} />
-              ))}
+              {zones.map(([zone, item]) => <Piece key={zone} item={item} zone={zone} hex={hex} />)}
             </div>
           )}
 
           <div style={{ display: 'grid', gap: 18 }}>
             <div className="ai-box">
-              
-              {/* زر التوليد بالذكاء الاصطناعي */}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => generate(view)}
-                style={{ width: '100%', border: 'none', background: 'none', cursor: busy ? 'not-allowed' : 'pointer', padding: 0 }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', background: '#111', color: '#fff', borderRadius: '10px', fontWeight: '600', fontSize: '14px' }}>
-                  {busy ? (
-                    <span>{t('ai.generating') || `جاري معالجة العرض (${view})...`}</span>
-                  ) : (
-                    <>
-                      <span>✨ {t('ai.go') || 'توليد بالذكاء الاصطناعي'}</span>
-                    </>
-                  )}
-                </div>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => generate(view)}>
+                {busy ? t('ai.busy') : t('ai.go')}
               </button>
-
-              {/* أزرار الزوايا (Front, Side, Back) المرتبطة بالنظام بشكل سليم */}
-              <div className="row" style={{ gap: 8, display: 'flex', marginTop: '12px' }}>
+              <div className="row" style={{ gap: 6 }}>
                 {['front', 'side', 'back'].map((v) => (
-                  <button 
-                    key={v} 
-                    type="button" 
-                    disabled={busy}
-                    onClick={() => generate(v)}
-                    style={{
-                      flex: 1,
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #ccc',
-                      background: view === v ? '#111' : '#fff',
-                      color: view === v ? '#fff' : '#333',
-                      cursor: busy ? 'not-allowed' : 'pointer',
-                      fontWeight: '600',
-                      textTransform: 'capitalize'
-                    }}
-                  >
-                    {t('ai.' + v) || v}
+                  <button key={v} type="button" disabled={busy}
+                    className={`ai-view ${view === v && ai ? 'ai-view-on' : ''}`} onClick={() => generate(v)}>
+                    {t('ai.' + v)}
                   </button>
                 ))}
               </div>
-
-              {error && <p className="notice-red" style={{ margin: '8px 0 0', color: 'red', fontSize: '12px' }}>{error}</p>}
-              <p className="muted" style={{ margin: '8px 0 0', fontSize: '12px' }}>{t('ai.note')}</p>
+              {error && <p className="notice-red" style={{ margin: 0 }}>{error}</p>}
+              <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t('ai.note')}</p>
             </div>
-
             <ul className="fit-list">
               {items.map((item) => (
-                <li key={item.id || item.name} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="colour-dot" style={{ background: hex(item.color), width: '12px', height: '12px', borderRadius: '50%', display: 'inline-block' }} />
+                <li key={item.id || item.name}>
+                  <span className="colour-dot" style={{ background: hex(item.color) }} />
                   <b>{label('cat', item.category)}</b>
                   {item.name && <span className="muted">{item.name}</span>}
                 </li>
               ))}
             </ul>
           </div>
-
         </div>
       </div>
     </div>,
