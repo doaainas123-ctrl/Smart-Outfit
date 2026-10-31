@@ -1,90 +1,74 @@
 /**
- * Mannequin — "try it on".
+ * Mannequin — "Try on mannequin".
  *
- * 1. Free view: each garment photo (background removed) is placed on its body
- *    zone over a soft mannequin silhouette that follows the user's gender.
- *      Outerwear → behind the top · Top → chest · Bottom → legs
- *      Dress → chest to knees · Shoes → feet · Accessory → beside the shoulder
- * 2. AI view: "Generate realistic mannequin" sends the outfit to the server
- *    (/api/tryon → Gemini) and shows the photo it creates. Front / Side / Back
- *    make the other views. Results are kept for this session (instant + free
- *    the second time). "Back to mannequin" returns to the free view.
+ * As soon as the dialog opens, the outfit is sent to the server
+ * (POST /api/tryon → Gemini), which returns a realistic photo of a fashion
+ * mannequin wearing these exact pieces (front view). While it works a
+ * loading message is shown; if it fails, the error and a "Try again" button.
+ *
+ * Results are kept for this browser session, so opening the same outfit
+ * again is instant and does not pay for a second image.
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { removeBackground } from '../services/imageService.js';
 import { useLang } from '../i18n/LanguageContext.jsx';
 
-/** AI images made in this session, per outfit + gender + view. */
+/** Finished AI images, per outfit + gender. */
 const aiCache = new Map();
+/** Requests still running, so the same outfit is never sent twice at once
+    (React StrictMode runs effects twice in development). */
+const pending = new Map();
 
-function Piece({ item, zone, hex }) {
-  const [displayImage, setDisplayImage] = useState(item.image || '');
-
-  useEffect(() => {
-    let active = true;
-    if (!item.image) { setDisplayImage(''); return undefined; }
-    removeBackground(item.image).then((cleanImage) => { if (active) setDisplayImage(cleanImage); });
-    return () => { active = false; };
-  }, [item.image]);
-
-  return (
-    <div className={`fit-piece fit-${zone}`} title={item.name}>
-      {displayImage
-        ? <img src={displayImage} alt={item.name || ''} className={`fit-img fit-img-${zone}`} />
-        : <span className="fit-swatch" style={{ background: hex(item.color) }} />}
-    </div>
-  );
+/** Ask the server for the try-on photo. Resolves to a data URL. */
+function requestTryOn(key, items, gender, noServer) {
+  if (aiCache.has(key)) return Promise.resolve(aiCache.get(key));
+  if (pending.has(key)) return pending.get(key);
+  const job = fetch('/api/tryon', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      gender,
+      view: 'front',
+      items: items.map(({ category, name, color, image }) => ({ category, name, color, image }))
+    })
+  })
+    .catch(() => { throw new Error(noServer); })
+    .then(async (res) => {
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || noServer);
+      aiCache.set(key, json.image);
+      return json.image;
+    })
+    .finally(() => pending.delete(key));
+  pending.set(key, job);
+  return job;
 }
 
 export default function Mannequin({ items, title, gender = 'Female', hex, onClose }) {
   const { t, label } = useLang();
   const male = gender === 'Male';
-  const find = (category) => items.find((item) => item.category === category);
-  const dress = find('Dress');
+  const key = [title, gender, items.map((item) => item.id || item.name).join(',')].join('|');
+  const hasPhotos = items.some((item) => item.image);
 
-  const zones = [
-    ['coat', find('Outerwear')],
-    ['legs', dress ? null : find('Bottom')],
-    ['dress', dress],
-    ['top', dress ? null : find('Top')],
-    ['feet', find('Shoes')],
-    ['acc', find('Accessory')]
-  ].filter(([, item]) => item);
-
-  // ---- AI try-on state ----
-  const cacheKey = (v) => [title, gender, v, items.map((i) => i.id || i.name).join(',')].join('|');
-  const [view, setView] = useState('front');
-  const [ai, setAi] = useState('');          // data URL of the AI photo, '' = free mannequin
+  const [image, setImage] = useState(() => aiCache.get(key) || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);   // "Try again" bumps this to re-run the effect
 
-  async function generate(nextView = view) {
-    setView(nextView);
-    setError('');
-    const cached = aiCache.get(cacheKey(nextView));
-    if (cached) { setAi(cached); return; }
+  // Generate straight away when the dialog opens (and on "Try again").
+  useEffect(() => {
+    if (aiCache.has(key)) { setImage(aiCache.get(key)); return undefined; }
+    if (!hasPhotos) { setError(t('ai.noPhotos')); return undefined; }
+    let alive = true;
     setBusy(true);
-    try {
-      const res = await fetch('/api/tryon', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          gender,
-          view: nextView,
-          items: items.map(({ category, name, color, image }) => ({ category, name, color, image }))
-        })
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || t('ai.noServer'));
-      aiCache.set(cacheKey(nextView), json.image);
-      setAi(json.image);
-    } catch (e) {
-      setError(e.message === 'Failed to fetch' ? t('ai.noServer') : e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+    setError('');
+    requestTryOn(key, items, gender, t('ai.noServer'))
+      .then((url) => { if (alive) setImage(url); })
+      .catch((e) => { if (alive) setError(e.message); })
+      .finally(() => { if (alive) setBusy(false); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, attempt]);
 
   return createPortal(
     <div className="dialog-backdrop" onClick={onClose}>
@@ -98,48 +82,27 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
         </div>
 
         <div className="fit-stage">
-          {busy ? (
+          <div style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>
             <div className="ai-shot">
-              <div className="ai-wait"><span className="ai-spin" />{t('ai.wait')}</div>
+              {image ? (
+                <img src={image} alt={title} />
+              ) : busy ? (
+                <div className="ai-wait"><span className="ai-spin" />{t('ai.wait')}</div>
+              ) : (
+                <div className="ai-wait">
+                  {error && <p className="notice-red" style={{ margin: 0 }}>{error}</p>}
+                  {hasPhotos && (
+                    <button type="button" className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>
+                      {t('ai.retry')}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
-          ) : ai ? (
-            <div style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>
-              <div className="ai-shot"><img src={ai} alt={title} /></div>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t('ai.success_msg')}</p>
-              <button type="button" className="btn btn-secondary" onClick={() => setAi('')}>{t('ai.back_to_mannequin')}</button>
-            </div>
-          ) : (
-            <div className={`fit-form ${male ? 'fit-male' : 'fit-female'}`}>
-              <div className="fit-body" aria-hidden="true">
-                <span className="fb-head" />
-                <span className="fb-neck" />
-                <span className="fb-torso" />
-                <span className="fb-arm fb-arm-left" />
-                <span className="fb-arm fb-arm-right" />
-                <span className="fb-leg fb-l" />
-                <span className="fb-leg fb-r" />
-                <span className="fb-base" />
-              </div>
-              {zones.map(([zone, item]) => <Piece key={zone} item={item} zone={zone} hex={hex} />)}
-            </div>
-          )}
+            {image && <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t('ai.success_msg')}</p>}
+          </div>
 
           <div style={{ display: 'grid', gap: 18 }}>
-            <div className="ai-box">
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => generate(view)}>
-                {busy ? t('ai.busy') : t('ai.go')}
-              </button>
-              <div className="row" style={{ gap: 6 }}>
-                {['front', 'side', 'back'].map((v) => (
-                  <button key={v} type="button" disabled={busy}
-                    className={`ai-view ${view === v && ai ? 'ai-view-on' : ''}`} onClick={() => generate(v)}>
-                    {t('ai.' + v)}
-                  </button>
-                ))}
-              </div>
-              {error && <p className="notice-red" style={{ margin: 0 }}>{error}</p>}
-              <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t('ai.note')}</p>
-            </div>
             <ul className="fit-list">
               {items.map((item) => (
                 <li key={item.id || item.name}>
@@ -149,6 +112,7 @@ export default function Mannequin({ items, title, gender = 'Female', hex, onClos
                 </li>
               ))}
             </ul>
+            <p className="muted" style={{ margin: 0, fontSize: 12 }}>{t('ai.note')}</p>
           </div>
         </div>
       </div>

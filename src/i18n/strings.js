@@ -1,19 +1,6 @@
 /**
  * All interface text of Smart Outfit in English (en) and Arabic (ar).
- *
- * A value is either a string — `{name}` placeholders are filled from the
- * variables passed to t() — or a function (vars) => string, used where Arabic
- * grammar needs it (numbers and plurals, adjective agreement).
- *
- * Arabic rules followed throughout:
- *  - "إطلالة" (outfit) and "درجة البشرة" (undertone) are feminine, so the
- *    adjectives that describe them are feminine (رسمية، هادئة، دافئة).
- *  - Plurals follow the Arabic number rules: 1, 2 (dual), 3–10, 11+.
- *  - Digits stay Western (0-9) as is common in Saudi apps, and dates are
- *    always Gregorian (see LanguageContext.formatDate).
  */
-
-/** Arabic plural: one / two / few (3–10) / many (11+). */
 export function arPlural(n, one, two, few, many) {
   if (n === 1) return one;
   if (n === 2) return two;
