@@ -1,12 +1,4 @@
 /**
- * Domain model for Smart Outfit.
- *
- * These factory functions are the JavaScript equivalent of the classes listed
- * in Table 4.1 of the report (User, ClothingItem, Outfit, OutfitItem,
- * PlannerEntry). Plain objects are used instead of ES classes so that every
- * record can be serialized to JSON and written straight to localStorage
- * (see services/storageService.js).
- *
  * Relationships (section 4.4):
  *   User 1 -- * ClothingItem
  *   User 1 -- * Outfit

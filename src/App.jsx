@@ -9,14 +9,14 @@ import { useState } from 'react';
 import { useAppData } from './hooks/useAppData.js';
 import { currentUser, signOut } from './services/authService.js';
 import { LanguageToggle, useLang } from './i18n/LanguageContext.jsx';
-import SignIn from './components/SignIn.jsx';
-import Onboarding from './components/Onboarding.jsx';
-import Home from './components/Home.jsx';
-import Wardrobe from './components/Wardrobe.jsx';
-import OutfitScreen from './components/OutfitScreen.jsx';
-import Community from './components/Community.jsx';
-import Planner from './components/Planner.jsx';
-import ProfileScreen from './components/ProfileScreen.jsx';
+import SignIn from './screens/SignIn.jsx';
+import Onboarding from './screens/Onboarding.jsx';
+import Home from './screens/Home.jsx';
+import Wardrobe from './screens/Wardrobe.jsx';
+import OutfitScreen from './screens/OutfitScreen.jsx';
+import Community from './screens/Community.jsx';
+import Planner from './screens/Planner.jsx';
+import ProfileScreen from './screens/ProfileScreen.jsx';
 
 const TABS = ['Home', 'Wardrobe', 'Outfit', 'Community', 'Planner'];
 
