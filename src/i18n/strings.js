@@ -1,19 +1,6 @@
 /**
  * All interface text of Smart Outfit in English (en) and Arabic (ar).
- *
- * A value is either a string — `{name}` placeholders are filled from the
- * variables passed to t() — or a function (vars) => string, used where Arabic
- * grammar needs it (numbers and plurals, adjective agreement).
- *
- * Arabic rules followed throughout:
- *  - "إطلالة" (outfit) and "درجة البشرة" (undertone) are feminine, so the
- *    adjectives that describe them are feminine (رسمية، هادئة، دافئة).
- *  - Plurals follow the Arabic number rules: 1, 2 (dual), 3–10, 11+.
- *  - Digits stay Western (0-9) as is common in Saudi apps, and dates are
- *    always Gregorian (see LanguageContext.formatDate).
  */
-
-/** Arabic plural: one / two / few (3–10) / many (11+). */
 export function arPlural(n, one, two, few, many) {
   if (n === 1) return one;
   if (n === 2) return two;
@@ -77,6 +64,13 @@ export const STRINGS = {
     'signin.namePh': 'Douaa', 'signin.passPh': 'at least 6 characters',
     'signin.submit': 'Sign in', 'signin.create': 'Create account',
     'signin.toNew': 'New here? Create an account', 'signin.toOld': 'Have an account? Sign in',
+    'auth.forgot': 'Forgot password?', 'auth.forgotTitle': 'Reset your password', 'auth.forgotLead': 'Enter your email and we will send you a 6-digit code.',
+    'auth.resetLead': 'Enter the code from the email and choose a new password.', 'auth.sendCode': 'Send code',
+    'auth.code': 'Code from the email', 'auth.newPass': 'New password', 'auth.saveNew': 'Save new password',
+    'auth.resetDone': 'Password changed ✓ — sign in with your new password.',
+    'auth.verifyTitle': 'Confirm your email', 'auth.verifyLead': 'We sent a 6-digit code to your email to make sure it is yours.',
+    'auth.verifyBtn': 'Verify and create account', 'auth.continue': 'Continue',
+    'auth.sent': ({ email }) => `Code sent to ${email} — check your inbox (and spam).`, 'auth.resend': 'Send the code again', 'auth.back': '← Back',
 
     'ob.kicker': 'Almost there', 'ob.title': 'Tell us your taste',
     'ob.lead': 'Three quick questions — they shape every suggestion and appear in your profile.',
@@ -144,6 +138,8 @@ export const STRINGS = {
     'mq.kicker': 'Fashion mannequin', 'mq.try': 'Try on mannequin 🧍',
     'ai.go': 'Generate realistic mannequin ✨', 'ai.busy': 'Dressing your mannequin…', 'ai.wait': 'Dressing your mannequin… this takes up to 40 seconds',
     'ai.front': 'Front', 'ai.side': 'Side', 'ai.back': 'Back',
+    'ai.success_msg': '✨ Your mannequin is ready', 'ai.back_to_mannequin': '← Back to mannequin',
+    'ai.noServer': 'The server is not running — start it with npm run dev.',
     'ai.note': 'Made by AI from your photos — colours and details may differ slightly. Side and back are imagined.',
     'mq.homeTitle': 'Try your Favourite outfits on Fashion Mannequin', 'mq.homeLead': 'See every saved look dressed on a mannequin before you wear it.',
     'mq.homeCta': 'Try them on',
@@ -234,6 +230,13 @@ export const STRINGS = {
     'signin.namePh': 'دعاء', 'signin.passPh': '6 أحرف على الأقل',
     'signin.submit': 'تسجيل الدخول', 'signin.create': 'إنشاء حساب',
     'signin.toNew': 'جديد هنا؟ أنشئ حسابًا', 'signin.toOld': 'لديك حساب؟ سجّل الدخول',
+    'auth.forgot': 'نسيت كلمة المرور؟', 'auth.forgotTitle': 'إعادة تعيين كلمة المرور', 'auth.forgotLead': 'أدخل بريدك الإلكتروني وسنرسل لك رمزًا من 6 أرقام.',
+    'auth.resetLead': 'أدخل الرمز من البريد واختر كلمة مرور جديدة.', 'auth.sendCode': 'أرسل الرمز',
+    'auth.code': 'الرمز من البريد', 'auth.newPass': 'كلمة المرور الجديدة', 'auth.saveNew': 'احفظ كلمة المرور الجديدة',
+    'auth.resetDone': 'تم تغيير كلمة المرور ✓ — سجّل الدخول بكلمة المرور الجديدة.',
+    'auth.verifyTitle': 'أكّد بريدك الإلكتروني', 'auth.verifyLead': 'أرسلنا رمزًا من 6 أرقام إلى بريدك للتأكد أنه لك.',
+    'auth.verifyBtn': 'تحقّق وأنشئ الحساب', 'auth.continue': 'متابعة',
+    'auth.sent': ({ email }) => `أُرسل الرمز إلى ${email} — تفقّد البريد الوارد (والرسائل غير المرغوب فيها).`, 'auth.resend': 'أرسل الرمز مرة أخرى', 'auth.back': '→ رجوع',
 
     'ob.kicker': 'اقتربنا', 'ob.title': 'أخبرنا عن ذوقك',
     'ob.lead': 'ثلاثة أسئلة سريعة — تشكّل كل اقتراح وتظهر في ملفك الشخصي.',
@@ -301,8 +304,10 @@ export const STRINGS = {
     'mq.kicker': 'مانيكان الأزياء', 'mq.try': 'جرّبها على المانيكان 🧍',
     'ai.go': 'أنشئ مانيكان واقعي ✨', 'ai.busy': 'نُلبس المانيكان…', 'ai.wait': 'نُلبس المانيكان… قد يستغرق ذلك حتى ٤٠ ثانية',
     'ai.front': 'أمام', 'ai.side': 'جانب', 'ai.back': 'خلف',
-    'ai.note': 'صُنعت بالذكاء الاصطناعي من صورك — قد تختلف الألوان والتفاصيل قليلًا. الجانب والخلف تخيّليان.',
-    'mq.homeTitle': 'جرّب إطلالاتك المفضلة على مانيكان الأزياء', 'mq.homeLead': 'شاهد كل إطلالة محفوظة على المانيكان قبل أن تلبسها.',
+    'ai.success_msg': '✨ المانيكان جاهز', 'ai.back_to_mannequin': 'رجوع إلى المانيكان →',
+    'ai.noServer': 'الخادم لا يعمل — شغّليه بالأمر npm run dev.',
+    'ai.note': 'صُنعت بالذكاء الاصطناعي من صورك — قد تختلف الألوان والتفاصيل قليلًا.',
+    'ai.retry': 'حاول مرة أخرى', 'ai.noPhotos': 'لا توجد صور لهذه الإطلالة بعد — أضف صور قطعها لتجربتها على المانيكان.',    'mq.homeTitle': 'جرّب إطلالاتك المفضلة على مانيكان الأزياء', 'mq.homeLead': 'شاهد كل إطلالة محفوظة على المانيكان قبل أن تلبسها.',
     'mq.homeCta': 'جرّبها الآن',
     'sea.kicker': 'عامك بالملابس', 'sea.title': 'خزانة لكل موسم',
     'sea.line': ({ n }) => `${arPlural(n, 'قطعة واحدة جاهزة', 'قطعتان جاهزتان', 'قطع جاهزة', 'قطعة جاهزة')}`, 'sea.cta': 'نسّق له',

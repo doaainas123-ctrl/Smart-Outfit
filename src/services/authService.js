@@ -11,6 +11,66 @@
  */
 import { USE_API, request, getToken, setToken } from './api.js';
 
+/*
+ * Email codes always go through the server (it is the only part that can send
+ * email), in both modes. See server/emailCodes.js.
+ */
+
+/** True when an account already exists for this email. */
+export function accountExists(email) {
+  return readAccounts().some((a) => a.email === email.toLowerCase());
+}
+
+/**
+ * Email a 6-digit code. purpose: 'verify' (new account) or 'reset' (forgot password).
+ * @returns {Promise<{ok: true} | {ok: false, error: string}>}
+ */
+export async function sendCode(email, purpose, lang = 'en') {
+  if (!validEmail(email)) return { ok: false, error: 'Enter a valid email address.' };
+  if (!USE_API) {
+    if (purpose === 'reset' && !accountExists(email)) return { ok: false, error: 'No account with this email — create one below.' };
+    if (purpose === 'verify' && accountExists(email)) return { ok: false, error: 'An account with this email already exists — sign in instead.' };
+  }
+  try {
+    await request('/api/auth/send-code', { method: 'POST', body: { email, purpose, lang } });
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+/** Check the code the user typed. */
+export async function checkCode(email, code, purpose) {
+  if (!/^\d{6}$/.test(String(code).trim())) return { ok: false, error: 'Enter the 6-digit code from the email.' };
+  try {
+    await request('/api/auth/check-code', { method: 'POST', body: { email, code, purpose } });
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+/** Forgot password: check the code and save the new password. */
+export async function resetPassword(email, code, password) {
+  if ((password || '').length < 6) return { ok: false, error: 'Password must be at least 6 characters.' };
+  if (USE_API) {
+    try {
+      await request('/api/auth/reset', { method: 'POST', body: { email, code, password } });
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  }
+  const checked = await checkCode(email, code, 'reset');
+  if (!checked.ok) return checked;
+  const accounts = readAccounts();
+  const account = accounts.find((x) => x.email === email.toLowerCase());
+  if (!account) return { ok: false, error: 'No account with this email — create one below.' };
+  account.passwordHash = await digest(password);
+  writeAccounts(accounts);
+  return { ok: true };
+}
+
 const ACCOUNTS_KEY = 'smartOutfit.accounts.v1';
 const SESSION_KEY = 'smartOutfit.session.v1';
 const USER_KEY = 'smartOutfit.user.v1';

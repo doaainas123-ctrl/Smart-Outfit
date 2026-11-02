@@ -1,11 +1,12 @@
 /**
- * imageService — prepares an uploaded clothing photo.
- *
- * Every photo is fitted into one standard frame: 600 x 800 px (portrait 3:4),
+ * imageService — prepares an uploaded clothing photo into one standard frame: 600 x 800 px (portrait 3:4),
  * the item centred on a white background, saved as JPEG. So every item image
  * in the app has the same size and shape, and each photo stays small
  * (~60–120 KB) instead of several MB — important for localStorage and for
  * the PostgreSQL "image" column.
+ *
+ * The AI try-on is NOT in this file: it runs on the server (POST /api/tryon,
+ * server/tryon.js), so the Gemini key never reaches the browser.
  */
 
 import { PALETTE } from './colourMatchingService.js';
@@ -112,114 +113,65 @@ export function detectColour(dataUrl) {
   });
 }
 
+/**
+ * Remove a plain background from a garment photo for the mannequin view.
+ * Flood-fills from the four corners: every connected pixel close to the
+ * corner colour (distance <= 70) becomes transparent. Returns a PNG data URL,
+ * or the original photo if it cannot be read (e.g. a cross-origin image).
+ *
+ * @param {string} dataUrl
+ * @returns {Promise<string>}
+ */
 export function removeBackground(dataUrl) {
   return new Promise((resolve) => {
     const image = new Image();
-
     image.onerror = () => resolve(dataUrl);
-
     image.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = image.naturalWidth || image.width;
       canvas.height = image.naturalHeight || image.height;
-
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(image, 0, 0);
 
       try {
-        const imageData = ctx.getImageData(
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const pixels = imageData.data;
         const width = canvas.width;
         const height = canvas.height;
-
         const visited = new Uint8Array(width * height);
+        const corners = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]];
 
-        const corners = [
-          [0, 0],
-          [width - 1, 0],
-          [0, height - 1],
-          [width - 1, height - 1]
-        ];
-
-        function getColor(x, y) {
+        const getColor = (x, y) => {
           const i = (y * width + x) * 4;
-
-          return [
-            pixels[i],
-            pixels[i + 1],
-            pixels[i + 2]
-          ];
-        }
-
-        function colorDistance(c1, c2) {
-          return Math.sqrt(
-            Math.pow(c1[0] - c2[0], 2) +
-            Math.pow(c1[1] - c2[1], 2) +
-            Math.pow(c1[2] - c2[2], 2)
-          );
-        }
+          return [pixels[i], pixels[i + 1], pixels[i + 2]];
+        };
+        const colorDistance = (c1, c2) => Math.sqrt(
+          (c1[0] - c2[0]) ** 2 + (c1[1] - c2[1]) ** 2 + (c1[2] - c2[2]) ** 2
+        );
 
         function removeFromCorner(startX, startY) {
           const backgroundColor = getColor(startX, startY);
           const queue = [[startX, startY]];
           let index = 0;
-
           while (index < queue.length) {
             const [x, y] = queue[index++];
-
-            if (
-              x < 0 ||
-              y < 0 ||
-              x >= width ||
-              y >= height
-            ) {
-              continue;
-            }
-
+            if (x < 0 || y < 0 || x >= width || y >= height) continue;
             const position = y * width + x;
-
-            if (visited[position]) {
-              continue;
-            }
-
-            const currentColor = getColor(x, y);
-
-            if (colorDistance(currentColor, backgroundColor) > 70) {
-              continue;
-            }
-
+            if (visited[position]) continue;
+            if (colorDistance(getColor(x, y), backgroundColor) > 70) continue;
             visited[position] = 1;
-
-            const pixelIndex = position * 4;
-            pixels[pixelIndex + 3] = 0;
-
-            queue.push(
-              [x + 1, y],
-              [x - 1, y],
-              [x, y + 1],
-              [x, y - 1]
-            );
+            pixels[position * 4 + 3] = 0;
+            queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
           }
         }
 
-        corners.forEach(([x, y]) => {
-          removeFromCorner(x, y);
-        });
-
+        corners.forEach(([x, y]) => removeFromCorner(x, y));
         ctx.putImageData(imageData, 0, 0);
-
         resolve(canvas.toDataURL('image/png'));
       } catch {
         resolve(dataUrl);
       }
     };
-
     image.src = dataUrl;
   });
 }

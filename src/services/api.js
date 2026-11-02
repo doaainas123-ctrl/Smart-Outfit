@@ -40,11 +40,15 @@ export async function request(path, { method = 'GET', body } = {}) {
   } catch {
     throw new Error('Cannot reach the server — is it running?');
   }
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => null);
+  // No JSON + 500/502/504 = the Vite proxy could not reach the server on port 4000.
+  if (!data && [500, 502, 504].includes(response.status)) {
+    throw new Error('Cannot reach the server — is it running?');
+  }
   if (!response.ok) {
-    const error = new Error(data.error || 'Request failed (' + response.status + ').');
+    const error = new Error((data && data.error) || 'Request failed (' + response.status + ').');
     error.status = response.status;
     throw error;
   }
-  return data;
+  return data || {};
 }
