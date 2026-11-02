@@ -1,0 +1,15 @@
+# Ignore installed dependency folders
+node_modules/
+server/node_modules/
+
+# Ignore environment files that may contain private keys or passwords
+.env
+server/.env
+
+# Ignore build output files
+dist/
+server/dist/
+
+# Ignore operating system generated files
+.DS_Store
+Thumbs.db
