@@ -17,6 +17,7 @@ import OutfitScreen from './screens/OutfitScreen.jsx';
 import Community from './screens/Community.jsx';
 import Planner from './screens/Planner.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
+import CategoryScreen from './screens/CategoryScreen.jsx';
 
 const TABS = ['Home', 'Wardrobe', 'Outfit', 'Community', 'Planner'];
 
@@ -24,11 +25,20 @@ export default function App() {
   const data = useAppData();
   const { t, lang } = useLang();
   const [screen, setScreen] = useState('Home');
+  // Stores which fashion category is currently selected
+  const [selectedCategory, setSelectedCategory] = useState('Women');
   const [session, setSession] = useState(() => currentUser());
   const initial = (data.state.user.name || '?').slice(0, 1).toUpperCase();
 
   const go = (name) => {
     setScreen(name);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Opens the selected fashion category from either the navbar or Home cards
+  const goToCategory = (category) => {
+    setSelectedCategory(category);
+    setScreen('Category');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -91,6 +101,41 @@ export default function App() {
               {t(`nav.${name}`)}
             </button>
           ))}
+
+          {/* Fashion category dropdown for quick access from the navigation bar */}
+          <div className="nav-category-dropdown">
+            <button type="button" className="tab nav-category-trigger">
+              Categories
+              <span className="nav-category-arrow">⌄</span>
+            </button>
+
+            <div className="nav-category-menu">
+              {/* Opens the Women category page */}
+              <button
+                type="button"
+                onClick={() => goToCategory('Women')}
+              >
+                Women
+              </button>
+
+              {/* Opens the Men category page */}
+              <button
+                type="button"
+                onClick={() => goToCategory('Men')}
+              >
+                Men
+              </button>
+
+              {/* Opens the Kids category page */}
+              <button
+                type="button"
+                onClick={() => goToCategory('Kids')}
+              >
+                Kids
+              </button>
+            </div>
+          </div>
+
           <LanguageToggle />
           <button
             type="button"
@@ -104,7 +149,21 @@ export default function App() {
       </nav>
 
       <main className="app" key={`${screen}-${lang}`}>
-        {screen === 'Home' && <Home data={data} onNavigate={go} />}
+        {/* Allows Home category cards to open the same category pages as the navbar */}
+        {screen === 'Home' && (
+          <Home
+            data={data}
+            onNavigate={go}
+            onCategoryNavigate={goToCategory}
+          />
+        )}
+        {/* Displays the selected Women, Men, or Kids fashion page */}
+        {screen === 'Category' && (
+          <CategoryScreen
+            category={selectedCategory}
+            onNavigate={go}
+          />
+        )}
         {screen === 'Wardrobe' && <Wardrobe data={data} />}
         {screen === 'Outfit' && <OutfitScreen data={data} />}
         {screen === 'Community' && <Community data={data} />}

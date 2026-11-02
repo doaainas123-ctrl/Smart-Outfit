@@ -30,7 +30,12 @@ function thisWeek() {
 import { SHOPS_FOR_GAP, shopByName } from '../data/shops.js';
 import { WORLD_STYLES } from '../data/worldStyles.js';
 
-export default function Home({ data, onNavigate }) {
+// Receives category navigation so Home cards can open Women, Men, or Kids pages
+export default function Home({
+  data,
+  onNavigate,
+  onCategoryNavigate
+}) {
   const { state, stats } = data;
   const { t, L, ar, label, note, lookName, post: showPost } = useLang();
   const weather = useWeather();
@@ -93,11 +98,15 @@ export default function Home({ data, onNavigate }) {
     return out;
   }, [data.generate]);   // eslint-disable-line react-hooks/exhaustive-deps
   const lookbook = [
-    ...saved.map((outfit) => ({ kind: 'saved', key: outfit.id, outfit,
+    ...saved.map((outfit) => ({
+      kind: 'saved', key: outfit.id, outfit,
       pieces: data.getOutfitItems(outfit.id).length ? data.getOutfitItems(outfit.id) : data.postPieces(outfit),
-      title: outfit.name, occasion: outfit.occasion, style: outfit.style, score: outfit.score })),
-    ...ideas.map((s) => ({ kind: 'idea', key: s.id, suggestion: s, pieces: s.items,
-      title: lookName(s), occasion: s.occasion, style: s.style, score: s.score }))
+      title: outfit.name, occasion: outfit.occasion, style: outfit.style, score: outfit.score
+    })),
+    ...ideas.map((s) => ({
+      kind: 'idea', key: s.id, suggestion: s, pieces: s.items,
+      title: lookName(s), occasion: s.occasion, style: s.style, score: s.score
+    }))
   ];
   const [lbSaved, setLbSaved] = useState({});
   const forgotten = forgottenItems(state);
@@ -122,26 +131,113 @@ export default function Home({ data, onNavigate }) {
 
   return (
     <section className="screen">
-      <div className="split">
+      {/* Main editorial hero section for a stronger fashion-first visual identity */}
+      <div className="split home-fashion-hero">
         <Parallax strength={0.05}>
           <div>
-            <div className="muted kicker" style={{ textAlign: 'center', marginBottom: 12 }}>{t('shop.kicker')}</div>
+            <div
+              className="muted kicker"
+              style={{ textAlign: 'center', marginBottom: 12 }}
+            >
+              {t('shop.kicker')}
+            </div>
+
             <ShopCarousel />
           </div>
         </Parallax>
 
         <div>
-          <div className="muted kicker">{t('home.greet', { greeting, name: state.user.name })}</div>
-          <RevealWords as="h1" className="display" text={t('home.title')} />
+          <div className="muted kicker">
+            {t('home.greet', { greeting, name: state.user.name })}
+          </div>
+
+          <RevealWords
+            as="h1"
+            className="display"
+            text={t('home.title')}
+          />
+
           <p className="muted lead">
-            {t('home.lead', { n: stats.items, tone: L.tone[tone] || tone, toneDef: L.toneDef?.[tone] })}
+            {t('home.lead', {
+              n: stats.items,
+              tone: L.tone[tone] || tone,
+              toneDef: L.toneDef?.[tone]
+            })}
           </p>
+
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => onNavigate('Outfit')}>{t('home.generate')}</button>
-            <button type="button" className="btn btn-secondary" onClick={() => onNavigate('Wardrobe')}>{t('home.openWardrobe')}</button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => onNavigate('Outfit')}
+            >
+              {t('home.generate')}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onNavigate('Wardrobe')}
+            >
+              {t('home.openWardrobe')}
+            </button>
           </div>
         </div>
       </div>
+
+
+      {/* Fashion category section used by the navigation dropdown */}
+      <section className="home-categories" id="home-categories">
+        <div className="home-section-heading">
+          <div className="muted kicker">Explore</div>
+          <h2 className="h2">Shop by Category</h2>
+        </div>
+
+        <div className="home-category-grid">
+          {/* Opens the Women category page when the card is clicked */}
+          <article
+            className="home-category-card home-category-women"
+            id="category-women"
+            onClick={() => onCategoryNavigate?.('Women')}
+            role="button"
+            tabIndex={0}
+          >            <span className="home-category-number">01</span>
+            <div>
+              <h3>Women</h3>
+              <p>Elegant everyday styles and curated looks.</p>
+            </div>
+          </article>
+
+          {/* Opens the Men category page when the card is clicked */}
+          <article
+            className="home-category-card home-category-men"
+            id="category-men"
+            onClick={() => onCategoryNavigate?.('Men')}
+            role="button"
+            tabIndex={0}
+          >            <span className="home-category-number">02</span>
+            <div>
+              <h3>Men</h3>
+              <p>Modern essentials with a refined finish.</p>
+            </div>
+          </article>
+
+          {/* Opens the Kids category page when the card is clicked */}
+          <article
+            className="home-category-card home-category-kids"
+            id="category-kids"
+            onClick={() => onCategoryNavigate?.('Kids')}
+            role="button"
+            tabIndex={0}
+          >            <span className="home-category-number">03</span>
+            <div>
+              <h3>Kids</h3>
+              <p>Comfortable pieces with playful style.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
 
       {/* Possible outfits: a big counting number */}
       {looksCount > 0 && (
@@ -298,9 +394,9 @@ export default function Home({ data, onNavigate }) {
                   lbSaved[look.key]
                     ? <span className="muted" style={{ fontSize: 12 }}>♥ {t('lb.saved')}</span>
                     : <button type="button" className="btn btn-secondary btn-sm"
-                        onClick={() => { data.actions.likeSuggestion({ ...look.suggestion, name: look.title }); setLbSaved((c) => ({ ...c, [look.key]: true })); }}>
-                        {t('lb.save')}
-                      </button>
+                      onClick={() => { data.actions.likeSuggestion({ ...look.suggestion, name: look.title }); setLbSaved((c) => ({ ...c, [look.key]: true })); }}>
+                      {t('lb.save')}
+                    </button>
                 )}
               </div>
             </article>
