@@ -109,7 +109,7 @@ export default function App() {
           {/* Fashion category dropdown for quick access from the navigation bar */}
           <div className="nav-category-dropdown">
             <button type="button" className="tab nav-category-trigger">
-              Categories
+              {t('nav.categories')}
               <span className="nav-category-arrow">⌄</span>
             </button>
 
@@ -119,7 +119,7 @@ export default function App() {
                 type="button"
                 onClick={() => goToCategory('Women')}
               >
-                Women
+                {t('cat.Women')}
               </button>
 
               {/* Opens the Men category page */}
@@ -127,7 +127,7 @@ export default function App() {
                 type="button"
                 onClick={() => goToCategory('Men')}
               >
-                Men
+                {t('cat.Men')}
               </button>
 
               {/* Opens the Kids category page */}
@@ -135,7 +135,7 @@ export default function App() {
                 type="button"
                 onClick={() => goToCategory('Kids')}
               >
-                Kids
+                {t('cat.Kids')}
               </button>
             </div>
           </div>

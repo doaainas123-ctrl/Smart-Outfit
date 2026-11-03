@@ -1,16 +1,16 @@
 /**
  * Home — the dashboard.
- *  1. Hero: the shops (one big tile in the middle, moving on every
- *     7 seconds) beside the headline, which reveals word by word.
- *  1b. One big sliding line of the user's own pieces.
+ *  1. Hero: the user's own pieces (a grid of up to 6) beside the headline,
+ *     which reveals word by word.
+ *  1b. "Shop the brand you love": the brands as two sliding lines of logos
+ *     (each opens the shop's website) + a button to the Bag.
  *  2. Automatic insights: today's weather, wardrobe gaps with shop links,
  *     and pieces not worn for 30 days.
  *  4. Counters that fan out and count up.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ItemImage from '../components/ItemImage.jsx';
 import { CATEGORIES, localIso } from '../models/index.js';
-import ShopCarousel from '../components/ShopCarousel.jsx';
 import { CountUp, FanStack, HorizontalScroll, Marquee, Orbit, PhotoTrail, StreamIn, Parallax, RevealWords, ScrollHighlight, StackedCards, ZoomIn } from '../components/Motion.jsx';
 import { useLang } from '../i18n/LanguageContext.jsx';
 import { useWeather } from '../hooks/useWeather.js';
@@ -27,8 +27,93 @@ function thisWeek() {
   start.setDate(start.getDate() - start.getDay());
   return Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return localIso(d); });
 }
-import { SHOPS_FOR_GAP, shopByName } from '../data/shops.js';
+import { SHOPS, SHOPS_FOR_GAP, shopByName } from '../data/shops.js';
 import { WORLD_STYLES } from '../data/worldStyles.js';
+
+/** A shop's logo from Google's site-icon service (same source as ShopCarousel). */
+const brandIcon = (shop) => `https://www.google.com/s2/favicons?domain=${new URL(shop.url).hostname}&sz=256`;
+
+const CARD = 176;          // one brand card (160px) + the 16px gap
+const SPEED = 0.07;        // slow drift: px per millisecond (~70px a second)
+const JUMP = CARD * 3;     // one arrow press moves three brands
+
+/**
+ * BrandStrip — all the brands as one endless sliding line of brand-image
+ * cards. It drifts on its own (the other way in Arabic) and pauses while the
+ * mouse is over it. The two arrows under it glide three brands back or
+ * forward, to see the choices faster. Each card shows the brand's logo big
+ * with its name under it and opens the shop's own website in a new tab.
+ * The list is shown twice so the loop has no gap; the second copy is hidden
+ * from screen readers and the Tab key.
+ */
+function BrandStrip({ shops, ar }) {
+  const track = useRef(null);
+  const pos = useRef(0);       // how far the line has moved, in px
+  const jump = useRef(0);      // what is left of an arrow glide, in px
+  const paused = useRef(false);
+  const loop = [...shops, ...shops];
+
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      if (!still && !paused.current) pos.current += SPEED * dt;
+      if (jump.current) {
+        const step = still || Math.abs(jump.current) < 1 ? jump.current : jump.current * (1 - 0.88 ** (dt / 16));
+        pos.current += step;
+        jump.current -= step;
+      }
+      const half = track.current ? track.current.scrollWidth / 2 : 0;
+      if (half) pos.current = ((pos.current % half) + half) % half;
+      if (track.current) track.current.style.transform = `translateX(${ar ? pos.current : -pos.current}px)`;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [ar]);
+
+  const hold = (on) => () => { paused.current = on; };
+  const arrow = { width: 44, height: 44, borderRadius: '50%', fontSize: 18 };
+
+  return (
+    <div onMouseEnter={hold(true)} onMouseLeave={hold(false)} onFocus={hold(true)} onBlur={hold(false)}
+      style={{ display: 'grid', gap: 12 }}>
+      <div className="marquee">
+        <div ref={track} style={{ display: 'flex', width: 'max-content', gap: 16, padding: '8px 0', willChange: 'transform' }}>
+          {loop.map((shop, index) => {
+            const copy = index >= shops.length;
+            return (
+              <a key={`${shop.name}-${index}`} className="card" href={shop.url} target="_blank" rel="noopener noreferrer"
+                aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined} title={ar ? shop.ar : shop.name}
+                style={{ flex: 'none', width: 160, padding: '18px 12px 14px', display: 'grid', justifyItems: 'center', gap: 12,
+                  textDecoration: 'none', color: 'inherit', background: '#fff' }}>
+                <span className="shop-logo" style={{ width: 112, height: 112, borderRadius: 16 }}>
+                  <span className="shop-mono" aria-hidden="true" style={{ fontSize: 48 }}>{shop.name.replace(/[^A-Za-z]/g, '').slice(0, 1)}</span>
+                  {/* hidden until it has loaded, so a slow or blocked image never shows as broken */}
+                  <img src={brandIcon(shop)} alt="" loading="lazy" style={{ opacity: 0, width: 80, height: 80 }}
+                    onLoad={(event) => { event.currentTarget.style.opacity = 1; }}
+                    onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+                </span>
+                <span style={{ fontSize: 15, textAlign: 'center', lineHeight: 1.3 }}>{ar ? shop.ar : shop.name}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* the arrows: back / forward three brands (the row flips by itself in Arabic) */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
+        <button type="button" className="btn btn-icon" style={arrow} aria-label={ar ? 'البراندات السابقة' : 'Previous brands'}
+          onClick={() => { jump.current -= JUMP; }}>{ar ? '→' : '←'}</button>
+        <button type="button" className="btn btn-icon" style={arrow} aria-label={ar ? 'البراندات التالية' : 'Next brands'}
+          onClick={() => { jump.current += JUMP; }}>{ar ? '←' : '→'}</button>
+      </div>
+    </div>
+  );
+}
 
 // Receives category navigation so Home cards can open Women, Men, or Kids pages
 export default function Home({
@@ -131,18 +216,42 @@ export default function Home({
 
   return (
     <section className="screen">
-      {/* Main editorial hero section for a stronger fashion-first visual identity */}
+      {/* Main editorial hero: the user's own wardrobe first, beside the headline */}
       <div className="split home-fashion-hero">
         <Parallax strength={0.05}>
-          <div>
+          <div className="rail">
             <div
               className="muted kicker"
               style={{ textAlign: 'center', marginBottom: 12 }}
             >
-              {t('shop.kicker')}
+              {t('home.yourWardrobe')}
             </div>
 
-            <ShopCarousel />
+            {/* The user's pieces as a grid: up to 6 tiles; with more, the last tile is "+N" and opens the wardrobe */}
+            {state.clothingItems.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '30px 10px' }}>
+                <p className="muted" style={{ margin: '0 0 14px' }}>{t('home.empty')}</p>
+                <button type="button" className="btn btn-secondary" onClick={() => onNavigate('Wardrobe')}>
+                  {t('home.openWardrobe')}
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+                {(state.clothingItems.length > 6 ? state.clothingItems.slice(0, 5) : state.clothingItems).map((item) => (
+                  <button key={item.id} type="button" title={item.name} onClick={() => onNavigate('Wardrobe')}
+                    style={{ appearance: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer' }}>
+                    <ItemImage item={item} hex={data.hex(item.color)} />
+                  </button>
+                ))}
+                {state.clothingItems.length > 6 && (
+                  <button type="button" onClick={() => onNavigate('Wardrobe')} className="card"
+                    style={{ display: 'grid', placeItems: 'center', alignContent: 'center', gap: 4, cursor: 'pointer', padding: 8 }}>
+                    <span className="display" style={{ fontSize: 34, margin: 0 }}>+{state.clothingItems.length - 5}</span>
+                    <span className="muted" style={{ fontSize: 13 }}>{t('home.openWardrobe')}</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </Parallax>
 
@@ -184,6 +293,39 @@ export default function Home({
           </div>
         </div>
       </div>
+
+      {/* Retail section: the brands, then a way into the Bag to try their pieces on */}
+      <div className=" home-fashion-hero2">
+
+          <RevealWords
+            as="h1"
+            className="display"
+            text={t('Shop the brand you love, but OUTFIT THEM FIRST!!')}
+          />
+           <ZoomIn>
+        <div className="rail">
+          <div className="muted kicker" style={{ textAlign: 'center' }}>{t('TRY IT BEFORE YOU BUY IT')}</div>
+          {/* The brands: one sliding line of brand images, all the shops */}
+          <BrandStrip ar={ar} shops={SHOPS} />
+        </div>
+      </ZoomIn>
+
+          <p className="muted lead">
+            {t('Send any piece from your favourite brands to your bag, then try it on the mannequin next to clothes you already own')}
+          </p>
+
+          <div className="row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => onNavigate('Bag')}
+            >
+              {t('Open my bag')}
+            </button>
+          </div>
+        </div>
+
+
 
 
       {/* Fashion category section used by the navigation dropdown */}

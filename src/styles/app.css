@@ -1,8 +1,8 @@
-/* Application layout â€” every colour, font and spacing value comes from
+/* Application layout Ã¢â‚¬â€ every colour, font and spacing value comes from
    theme.css tokens (var(--color-*), var(--font-*), var(--space-*)).
    This revision: softer corners, airier spacing, gentle motion. */
 
-/* theme.css has no --space-5 (it jumps 4 â†’ 6); define it so the rules below resolve. */
+/* theme.css has no --space-5 (it jumps 4 Ã¢â€ â€™ 6); define it so the rules below resolve. */
 :root { --space-5: 23px; }
 
 body { margin: 0; background: var(--color-bg); overflow-x: hidden; }
@@ -90,7 +90,7 @@ body { margin: 0; background: var(--color-bg); overflow-x: hidden; }
 .input { transition: border-color .2s ease, box-shadow .2s ease; }
 .input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 15%, transparent); }
 
-/* page transitions â€” each screen glides in, children follow in a stagger */
+/* page transitions Ã¢â‚¬â€ each screen glides in, children follow in a stagger */
 .screen { animation: screen-in .45s cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(10px); } }
 .screen > * { animation: rise .55s cubic-bezier(.2, .7, .3, 1) both; }
@@ -168,14 +168,14 @@ body { margin: 0; background: var(--color-bg); overflow-x: hidden; }
 .composer-foot { position: sticky; bottom: -18px; display: flex; gap: 16px; align-items: center;
   padding: 14px 0 4px; background: var(--color-surface); border-top: 1px solid var(--color-divider); }
 
-/* favourite â†’ add to planner */
+/* favourite Ã¢â€ â€™ add to planner */
 .plan-pick { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--color-divider); }
 
 /* planner day without a look */
 .day-empty { border: 1px dashed var(--color-divider); border-radius: 8px; padding: 18px 8px; text-align: center; }
 
 /* =====================================================================
-   v3 â€” sage background, Arabic / RTL, motion, shops, insights
+   v3 Ã¢â‚¬â€ sage background, Arabic / RTL, motion, shops, insights
    ===================================================================== */
 
 /* ---------- background: soft sage ---------- */
@@ -239,6 +239,12 @@ html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
   transition-delay: calc(var(--i) * 80ms); }
 .fan:not(.is-in) .fan-card { opacity: .0;
   transform: translateX(calc((var(--n) / 2 - var(--i) - .5) * 60%)) translateY(24px) rotate(calc((var(--i) - 1.5) * 5deg)) scale(.94); }
+/* nothing on the page may push it sideways (the fanning cards and the sliding bands start outside
+   the screen on phones): clip it, without making a scroll box, so sticky parts still work */
+.app { overflow-x: clip; }
+/* Arabic: the cards sit right-to-left, so they gather from the other side (no sideways scroll) */
+html[dir="rtl"] .fan:not(.is-in) .fan-card {
+  transform: translateX(calc((var(--i) + .5 - var(--n) / 2) * 60%)) translateY(24px) rotate(calc((1.5 - var(--i)) * 5deg)) scale(.94); }
 .fan-card > .card { height: 100%; }
 .fan-card > .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
 
@@ -307,7 +313,7 @@ html[dir="rtl"] .shop-timer { transform-origin: right; }
 .hero { padding-bottom: 8px; }
 .hero .btn { white-space: nowrap; }
 
-/* wardrobe grid with a moving spotlight tile (2 Ã— 2) */
+/* wardrobe grid with a moving spotlight tile (2 Ãƒâ€” 2) */
 .collage-spot { grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; gap: 8px; }
 .spot-tile { position: relative; min-width: 0; transition: transform .3s ease; }
 .spot-tile:hover { transform: translateY(-2px); }
@@ -381,7 +387,7 @@ html[dir="rtl"] .scroll-highlight { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .stacked-card, .sh-word { transition: none; } }
 
 /* =====================================================================
-   v4 â€” CSS polish: ambient light, sheen, glow, scroll-driven reveals
+   v4 Ã¢â‚¬â€ CSS polish: ambient light, sheen, glow, scroll-driven reveals
    (all pure CSS; switched off for reduced motion)
    ===================================================================== */
 
@@ -419,7 +425,7 @@ html[dir="rtl"] .topbar::after { transform-origin: right; }
 .tab:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
 
 /* ---------- headline sheen ---------- */
-/* only on the big display headline â€” page titles carry emoji, which background-clip would blank out */
+/* only on the big display headline Ã¢â‚¬â€ page titles carry emoji, which background-clip would blank out */
 .display .reveal-word { background: linear-gradient(100deg, var(--color-text) 0 42%, var(--color-accent-700) 50%, var(--color-text) 58% 100%);
   background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .display.is-in .reveal-word { animation: sheen 7s ease-in-out 1.4s infinite; }
@@ -499,7 +505,7 @@ html { scrollbar-color: color-mix(in srgb, var(--color-accent) 55%, transparent)
 }
 
 /* =====================================================================
-   v5 â€” longer Home: outfit of the day, week strip, analysis, trending, tip
+   v5 Ã¢â‚¬â€ longer Home: outfit of the day, week strip, analysis, trending, tip
    ===================================================================== */
 .otd { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: center; padding: clamp(22px, 4vw, 40px); }
 .otd-score { display: flex; align-items: baseline; gap: 6px; }
@@ -549,7 +555,7 @@ html[dir="rtl"] .mix-fill { transform-origin: right; background: linear-gradient
 .week-gone { color: var(--color-divider); border-style: solid; border-color: transparent; }
 
 /* =====================================================================
-   v6 â€” even longer Home: possible looks, sticky lookbook, palette, end band
+   v6 Ã¢â‚¬â€ even longer Home: possible looks, sticky lookbook, palette, end band
    ===================================================================== */
 .possible { display: grid; justify-items: center; text-align: center; gap: 6px; padding: clamp(30px, 7vw, 80px) 0; }
 .possible-num { font-family: var(--font-heading); font-size: clamp(90px, 16vw, 180px); line-height: 1; font-variant-numeric: tabular-nums;
@@ -610,7 +616,7 @@ html[dir="rtl"] .mix-fill { transform-origin: right; background: linear-gradient
 html[dir="rtl"] .lb-end-mark { transform: scaleX(-1); }
 @keyframes nudge { 50% { translate: 8px 0; } }
 
-/* S: small â†’ huge, then stays as a dark shadow shape behind the content */
+/* S: small Ã¢â€ â€™ huge, then stays as a dark shadow shape behind the content */
 .zoom-letter-glyph { background: none; color: inherit; -webkit-background-clip: initial; background-clip: initial;
   font-size: clamp(120px, 22vw, 260px); display: grid; }
 .zoom-letter-glyph > span { grid-area: 1 / 1; }

@@ -1,26 +1,30 @@
 import React from 'react';
+import { useLang } from '../i18n/LanguageContext.jsx';
 
-/* Stores the content used by each fashion category page */
+/*
+ * Stores the content used by each fashion category page.
+ * Every text has its English and Arabic version: [English, Arabic].
+ */
 const CATEGORY_DATA = {
   Women: {
-    title: "Women's Style",
-    subtitle: 'Curated pieces and outfit ideas for every occasion.',
-    categories: ['Dresses', 'Tops', 'Bottoms', 'Outerwear', 'Shoes'],
-    looks: ['Everyday Chic', 'Elegant', 'Smart Casual', 'Weekend']
+    title: ["Women's Style", 'ستايل النساء'],
+    subtitle: ['Curated pieces and outfit ideas for every occasion.', 'قطع مختارة وأفكار إطلالات لكل مناسبة.'],
+    categories: [['Dresses', 'فساتين'], ['Tops', 'بلوزات'], ['Bottoms', 'تنانير وبناطيل'], ['Outerwear', 'جاكيتات ومعاطف'], ['Shoes', 'أحذية']],
+    looks: [['Everyday Chic', 'أناقة يومية'], ['Elegant', 'راقية'], ['Smart Casual', 'كاجوال أنيق'], ['Weekend', 'عطلة نهاية الأسبوع']]
   },
 
   Men: {
-    title: "Men's Style",
-    subtitle: 'Build polished looks for work, weekends, and everyday wear.',
-    categories: ['Shirts', 'T-Shirts', 'Pants', 'Jackets', 'Shoes'],
-    looks: ['Casual', 'Smart Casual', 'Formal', 'Streetwear']
+    title: ["Men's Style", 'ستايل الرجال'],
+    subtitle: ['Build polished looks for work, weekends, and everyday wear.', 'نسّق إطلالات مرتبة للعمل والعطلة وكل يوم.'],
+    categories: [['Shirts', 'قمصان'], ['T-Shirts', 'تيشيرتات'], ['Pants', 'بناطيل'], ['Jackets', 'جاكيتات'], ['Shoes', 'أحذية']],
+    looks: [['Casual', 'كاجوال'], ['Smart Casual', 'كاجوال أنيق'], ['Formal', 'رسمي'], ['Streetwear', 'ستريت وير']]
   },
 
   Kids: {
-    title: "Kids' Style",
-    subtitle: 'Comfortable, practical, and playful outfits for every day.',
-    categories: ['Tops', 'Bottoms', 'Sets', 'Outerwear', 'Shoes'],
-    looks: ['Everyday', 'Smart', 'Playtime', 'Weekend']
+    title: ["Kids' Style", 'ستايل الأطفال'],
+    subtitle: ['Comfortable, practical, and playful outfits for every day.', 'إطلالات مريحة وعملية ومرحة لكل يوم.'],
+    categories: [['Tops', 'بلوزات'], ['Bottoms', 'بناطيل وشورتات'], ['Sets', 'أطقم'], ['Outerwear', 'جاكيتات ومعاطف'], ['Shoes', 'أحذية']],
+    looks: [['Everyday', 'يومي'], ['Smart', 'مرتب'], ['Playtime', 'وقت اللعب'], ['Weekend', 'عطلة نهاية الأسبوع']]
   }
 };
 
@@ -29,21 +33,24 @@ export default function CategoryScreen({
   category = 'Women',
   onNavigate
 }) {
+  const { t, ar } = useLang();
   const data = CATEGORY_DATA[category];
+  // picks the English or the Arabic text of a pair
+  const pick = ([en, arabic]) => (ar ? arabic : en);
 
   return (
     <section className="screen category-screen">
       {/* Introduces the selected fashion category */}
       <header className="category-hero">
         <div>
-          <div className="muted kicker">Explore Smart Outfit</div>
+          <div className="muted kicker">{t('cs.kicker')}</div>
 
           <h1 className="display category-title">
-            {data.title}
+            {pick(data.title)}
           </h1>
 
           <p className="muted lead category-lead">
-            {data.subtitle}
+            {pick(data.subtitle)}
           </p>
 
           <button
@@ -51,30 +58,30 @@ export default function CategoryScreen({
             className="btn btn-primary"
             onClick={() => onNavigate?.('Outfit')}
           >
-            Generate My Outfit
+            {t('cs.generate')}
           </button>
         </div>
 
         <div className="category-hero-visual">
-          <span>{category}</span>
+          <span>{t(`cat.${category}`)}</span>
         </div>
       </header>
 
       {/* Shows the main clothing types available in this category */}
       <section className="category-section">
         <div className="home-section-heading">
-          <div className="muted kicker">Browse</div>
-          <h2 className="h2">Shop by Type</h2>
+          <div className="muted kicker">{t('cs.browse')}</div>
+          <h2 className="h2">{t('cs.byType')}</h2>
         </div>
 
         <div className="category-type-grid">
           {data.categories.map((item) => (
             <button
-              key={item}
+              key={item[0]}
               type="button"
               className="category-type-card"
             >
-              {item}
+              {pick(item)}
             </button>
           ))}
         </div>
@@ -83,28 +90,28 @@ export default function CategoryScreen({
       {/* Presents outfit inspiration instead of functioning as a full online store */}
       <section className="category-section">
         <div className="home-section-heading">
-          <div className="muted kicker">Inspiration</div>
-          <h2 className="h2">Featured Looks</h2>
+          <div className="muted kicker">{t('cs.inspo')}</div>
+          <h2 className="h2">{t('cs.featured')}</h2>
         </div>
 
         <div className="category-look-grid">
           {data.looks.map((look) => (
             <article
-              key={look}
+              key={look[0]}
               className="category-look-card"
             >
               <span className="category-look-label">
-                {category}
+                {t(`cat.${category}`)}
               </span>
 
-              <h3>{look}</h3>
+              <h3>{pick(look)}</h3>
 
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => onNavigate?.('Outfit')}
               >
-                Try This Style
+                {t('cs.tryStyle')}
               </button>
             </article>
           ))}
@@ -114,10 +121,10 @@ export default function CategoryScreen({
       {/* Connects fashion discovery back to the user's Smart Outfit wardrobe */}
       <section className="category-wardrobe-cta">
         <div>
-          <div className="muted kicker">Smart Styling</div>
-          <h2 className="h2">Make it yours</h2>
+          <div className="muted kicker">{t('cs.smart')}</div>
+          <h2 className="h2">{t('cs.makeYours')}</h2>
           <p className="muted">
-            Combine new style inspiration with pieces already in your wardrobe.
+            {t('cs.combine')}
           </p>
         </div>
 
@@ -126,7 +133,7 @@ export default function CategoryScreen({
           className="btn btn-primary"
           onClick={() => onNavigate?.('Wardrobe')}
         >
-          Open My Wardrobe
+          {t('cs.openWardrobe')}
         </button>
       </section>
     </section>
