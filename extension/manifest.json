@@ -1,0 +1,19 @@
+{
+    "manifest_version": 3,
+    "name": "Smart Outfit — Try on",
+    "short_name": "Smart Outfit",
+    "version": "0.1.0",
+    "description": "Adds a “Try on with Smart Outfit” button to product pages in any online shop, to try the item with the clothes you own.",
+    "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+    "action": {
+      "default_title": "Try this product on with Smart Outfit",
+      "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+    },
+    "background": { "service_worker": "background.js" },
+    "permissions": ["storage", "contextMenus", "activeTab"],
+    "content_scripts": [
+      { "matches": ["http://*/*", "https://*/*"], "js": ["shared.js", "content.js"], "run_at": "document_idle" }
+    ],
+    "options_page": "options.html"
+  }
+  

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Outfit — settings</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; color: #24211d; background: #f7f4ee; margin: 0; padding: 28px; max-width: 560px; }
+    h1 { font: 600 22px Georgia, serif; margin: 0 0 6px; }
+    p { color: #6f6a63; margin: 0 0 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d8cfbf; border-radius: 10px; font: inherit; }
+    button { margin-top: 14px; padding: 10px 20px; border: 0; border-radius: 999px; background: #7d5411; color: #fff; font: 600 14px system-ui; cursor: pointer; }
+    #status { margin-left: 10px; color: #2f7a52; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Smart Outfit</h1>
+  <p>Where your Smart Outfit site is. While developing it is <code>http://localhost:5173/</code>; after you put it online, use its public address.</p>
+  <label for="app">Smart Outfit address</label>
+  <input id="app" type="url" placeholder="http://localhost:5173/" />
+  <button id="save" type="button">Save</button><span id="status"></span>
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

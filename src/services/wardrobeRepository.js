@@ -6,7 +6,7 @@
  * functions usable from any other front end.
  */
 
-import { createClothingItem, createOutfit, createOutfitItem, createPlannerEntry } from '../models/index.js';
+import { createBagItem, createClothingItem, createOutfit, createOutfitItem, createPlannerEntry } from '../models/index.js';
 import { evaluateOutfit } from './colourMatchingService.js';
 
 /* --------------------------------------------------- ClothingItem (CRUD) */
@@ -355,4 +355,38 @@ export function autoPlanWeek(state, plans) {
     const withFav = { ...saved, outfits: saved.outfits.map((o) => (o.id === id ? { ...o, favourite: true } : o)) };
     return setPlannerEntry(withFav, date, id);
   }, state);
+}
+
+/* ---------------------------------------------------------- Shopping bag */
+
+/** Add a product (from a shop link or a screenshot) to the shopping bag. */
+export function addBagItem(state, values) {
+  const item = createBagItem({ ...values, userId: state.user.id });
+  return { ...state, bagItems: [item, ...(state.bagItems || [])] };
+}
+
+/** Patch a bag item by id (name, category, colour…). */
+export function updateBagItem(state, id, patch) {
+  return {
+    ...state,
+    bagItems: (state.bagItems || []).map((item) => (item.id === id ? { ...item, ...patch } : item))
+  };
+}
+
+/** Remove a product from the bag. */
+export function removeBagItem(state, id) {
+  return { ...state, bagItems: (state.bagItems || []).filter((item) => item.id !== id) };
+}
+
+/**
+ * "I bought it": the product leaves the bag and becomes a ClothingItem in the
+ * wardrobe (style and season 'All', which the user can change later).
+ */
+export function bagItemBought(state, id) {
+  const bag = (state.bagItems || []).find((item) => item.id === id);
+  if (!bag) return state;
+  const next = addClothingItem(state, {
+    name: bag.name, category: bag.category, color: bag.color, image: bag.image, style: 'All', season: 'All'
+  });
+  return removeBagItem(next, id);
 }

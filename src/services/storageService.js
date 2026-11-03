@@ -39,6 +39,7 @@ function storageKey() {
  * @property {import('../models/index.js').OutfitItem[]} outfitItems
  * @property {import('../models/index.js').PlannerEntry[]} plannerEntries
  * @property {import('../models/index.js').CommunityPost[]} communityPosts
+ * @property {import('../models/index.js').BagItem[]} bagItems
  */
 
 /** Empty state used on first run or when stored data cannot be parsed. */
@@ -49,7 +50,8 @@ export function emptyState() {
     outfits: [],
     outfitItems: [],
     plannerEntries: [],
-    communityPosts: []
+    communityPosts: [],
+    bagItems: []
   };
 }
 

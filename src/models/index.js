@@ -5,6 +5,7 @@
  *   Outfit * -- * ClothingItem   (through OutfitItem)
  *   User 1 -- * PlannerEntry
  *   PlannerEntry * -- 1 Outfit
+ *   User 1 -- * BagItem          (shopping bag: products not bought yet)
  */
 
 /** Categories a clothing item can belong to. */
@@ -170,6 +171,37 @@ export function createCommunityPost({
 /** Create an OutfitItem join record. @returns {OutfitItem} */
 export function createOutfitItem({ outfitId, clothingItemId }) {
   return { outfitId, clothingItemId };
+}
+
+/**
+ * A product in the Shopping bag: something the user is thinking of buying,
+ * added from a shop's product link or a screenshot. It is NOT part of the
+ * wardrobe (the user does not own it yet); "I bought it" turns it into a
+ * ClothingItem (see wardrobeRepository.bagItemBought).
+ *
+ * @typedef {Object} BagItem
+ * @property {string} id
+ * @property {string} userId     owner (User 1 -- * BagItem)
+ * @property {string} name
+ * @property {string} brand
+ * @property {string} category   one of CATEGORIES
+ * @property {string} color      palette key
+ * @property {string} image      data URL of the product photo
+ * @property {string} productUrl the shop's product page ('' for a screenshot)
+ * @property {string} price      as shown by the shop, e.g. '129.00'
+ * @property {string} currency   e.g. 'SAR'
+ * @property {string} addedAt    'YYYY-MM-DD'
+ */
+
+/** Create a BagItem record. @returns {BagItem} */
+export function createBagItem({
+  id = newId(), userId, name = '', brand = '', category = 'Top', color = 'black', image = '',
+  productUrl = '', price = '', currency = '', addedAt = localIso()
+} = {}) {
+  return {
+    id, userId, name: String(name).trim(), brand: String(brand).trim(), category, color, image,
+    productUrl, price: String(price || ''), currency: String(currency || ''), addedAt
+  };
 }
 
 /**

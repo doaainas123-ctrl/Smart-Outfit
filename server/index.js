@@ -5,6 +5,7 @@
  *   POST /api/auth/signin   {email, password}        -> {token, user}
  *   GET  /api/state         (Bearer token)           -> the whole AppState of this user
  *   PUT  /api/state         (Bearer token)  AppState -> {ok: true}
+ *   POST /api/product       {url}                     -> the product on a shop page (Shopping bag)
  *
  * The client keeps its single-document AppState (section 4.5); this server
  * splits it into the normalised tables of schema.sql and joins it back.
@@ -16,6 +17,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from './db.js';
 import { tryOn } from './tryon.js';
+import { productPreview } from './productPreview.js';
 import { registerEmailRoutes } from './emailCodes.js';
 
 const app = express();
@@ -92,7 +94,7 @@ app.get('/api/state', requireAuth, async (req, res, next) => {
   try {
     const uid = req.uid;
     const userId = String(uid);
-    const [users, items, outfits, links, plans, posts] = await Promise.all([
+    const [users, items, outfits, links, plans, posts, bag] = await Promise.all([
       pool.query('SELECT id, name, email, undertone, preferences FROM users WHERE id = $1', [uid]),
       pool.query('SELECT * FROM clothing_items WHERE user_id = $1 ORDER BY position', [uid]),
       pool.query('SELECT * FROM outfits WHERE user_id = $1 ORDER BY position', [uid]),
@@ -106,7 +108,8 @@ app.get('/api/state', requireAuth, async (req, res, next) => {
         '  COALESCE(p.user_id = $1, FALSE) AS mine ' +
         'FROM community_posts p ORDER BY p.created_at DESC',
         [uid]
-      )
+      ),
+      pool.query('SELECT * FROM bag_items WHERE user_id = $1 ORDER BY position', [uid])
     ]);
     const user = users.rows[0];
     if (!user) return res.status(401).json({ error: 'Please sign in again.' });
@@ -129,6 +132,10 @@ app.get('/api/state', requireAuth, async (req, res, next) => {
       })),
       outfitItems: links.rows.map((r) => ({ outfitId: r.outfit_id, clothingItemId: r.clothing_item_id })),
       plannerEntries: plans.rows.map((r) => ({ id: r.id, userId, outfitId: r.outfit_id, date: r.date, note: r.note })),
+      bagItems: bag.rows.map((r) => ({
+        id: r.id, userId, name: r.name, brand: r.brand, category: r.category, color: r.color, image: r.image,
+        productUrl: r.product_url, price: r.price, currency: r.currency, addedAt: r.added_at
+      })),
       communityPosts: posts.rows.map((r) => ({
         id: r.id, sourceOutfitId: r.source_outfit_id, authorName: r.author_name,
         authorInitials: r.author_initials, outfitName: r.outfit_name, occasion: r.occasion,
@@ -208,6 +215,17 @@ app.put('/api/state', requireAuth, async (req, res, next) => {
       );
     }
 
+    // Shopping bag: products the user is thinking of buying.
+    await client.query('DELETE FROM bag_items WHERE user_id = $1', [uid]);
+    for (const [position, item] of (state.bagItems || []).entries()) {
+      await client.query(
+        'INSERT INTO bag_items (user_id, id, position, name, brand, category, color, image, product_url, price, currency, added_at) ' +
+        'VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING',
+        [uid, item.id, position, item.name || '', item.brand || '', item.category, item.color, item.image || '',
+          item.productUrl || '', String(item.price || ''), item.currency || '', item.addedAt || '']
+      );
+    }
+
     // Community: the user's own posts carry a "u<id>-" prefix, so one user can
     // never overwrite another user's post.
     const posts = state.communityPosts || [];
@@ -261,6 +279,9 @@ registerEmailRoutes(app, pool);
 
 /* AI try-on on a fashion mannequin (needs GEMINI_API_KEY in .env) */
 app.post('/api/tryon', tryOn);
+
+/* Shopping bag: read a product from a shop's product page */
+app.post('/api/product', productPreview);
 
 /* ------------------------------------------------------------- errors */
 

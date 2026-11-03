@@ -69,6 +69,23 @@ CREATE TABLE IF NOT EXISTS planner_entries (
   FOREIGN KEY (user_id, outfit_id) REFERENCES outfits (user_id, id) ON DELETE CASCADE
 );
 
+-- User 1 — * BagItem (the shopping bag: products the user has not bought yet)
+CREATE TABLE IF NOT EXISTS bag_items (
+  user_id     INT  NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  id          TEXT NOT NULL,
+  position    INT  NOT NULL DEFAULT 0,
+  name        TEXT NOT NULL,
+  brand       TEXT NOT NULL DEFAULT '',
+  category    TEXT NOT NULL CHECK (category IN ('Top', 'Bottom', 'Dress', 'Shoes', 'Outerwear', 'Accessory')),
+  color       TEXT NOT NULL,
+  image       TEXT NOT NULL DEFAULT '',
+  product_url TEXT NOT NULL DEFAULT '',
+  price       TEXT NOT NULL DEFAULT '',
+  currency    TEXT NOT NULL DEFAULT '',
+  added_at    TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (user_id, id)
+);
+
 -- Outfit 1 — 0..1 CommunityPost (user_id NULL = demo post seeded below)
 CREATE TABLE IF NOT EXISTS community_posts (
   id               TEXT PRIMARY KEY,

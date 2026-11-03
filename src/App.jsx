@@ -1,6 +1,6 @@
 /**
  * App — the top navigation bar and screen switch.
- * Nav: Home · Wardrobe · Outfit · Community · Planner · language flag · Profile (avatar).
+ * Nav: Home · Wardrobe · Outfit · Bag · Community · Planner · language flag · Profile (avatar).
  * All state lives in useAppData(); screens are presentational.
  * The `key` on <main> replays the page-enter animation on every tab or
  * language change.
@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { useAppData } from './hooks/useAppData.js';
 import { currentUser, signOut } from './services/authService.js';
+import { hasPendingTry } from './services/productService.js';
 import { LanguageToggle, useLang } from './i18n/LanguageContext.jsx';
 import SignIn from './screens/SignIn.jsx';
 import Onboarding from './screens/Onboarding.jsx';
@@ -18,13 +19,16 @@ import Community from './screens/Community.jsx';
 import Planner from './screens/Planner.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
 import CategoryScreen from './screens/CategoryScreen.jsx';
+import Bag from './screens/Bag.jsx';
 
-const TABS = ['Home', 'Wardrobe', 'Outfit', 'Community', 'Planner'];
+const TABS = ['Home', 'Wardrobe', 'Outfit', 'Bag', 'Community', 'Planner'];
 
 export default function App() {
   const data = useAppData();
   const { t, lang } = useLang();
-  const [screen, setScreen] = useState('Home');
+  // A product sent by a shop's try link opens straight on the Bag.
+  const startScreen = () => (hasPendingTry() ? 'Bag' : 'Home');
+  const [screen, setScreen] = useState(startScreen);
   // Stores which fashion category is currently selected
   const [selectedCategory, setSelectedCategory] = useState('Women');
   const [session, setSession] = useState(() => currentUser());
@@ -54,7 +58,7 @@ export default function App() {
               undertone,
               preferences: { ...data.state.user.preferences, favouriteStyle, favouriteColors, gender, onboarded: true }
             });
-            setScreen('Home');
+            setScreen(startScreen());
           }}
         />
       </>
@@ -78,7 +82,7 @@ export default function App() {
             } else {
               data.actions.updateUser({ name: user.name, email: user.email });
             }
-            setScreen('Home');
+            setScreen(startScreen());
             setSession(user);
           }}
         />
@@ -166,6 +170,7 @@ export default function App() {
         )}
         {screen === 'Wardrobe' && <Wardrobe data={data} />}
         {screen === 'Outfit' && <OutfitScreen data={data} />}
+        {screen === 'Bag' && <Bag data={data} />}
         {screen === 'Community' && <Community data={data} />}
         {screen === 'Planner' && <Planner data={data} />}
         {screen === 'Profile' && <ProfileScreen data={data} onSignOut={() => { signOut(); setSession(null); data.actions.reload(); }} />}

@@ -143,6 +143,12 @@ export function useAppData() {
     togglePublished: (id) => update(repository.togglePublished, id),
     deleteOutfit: (id) => update(repository.deleteOutfit, id),
 
+    /* shopping bag */
+    addBagItem: (values) => update(repository.addBagItem, values),
+    updateBagItem: (id, patch) => update(repository.updateBagItem, id, patch),
+    removeBagItem: (id) => update(repository.removeBagItem, id),
+    bagItemBought: (id) => update(repository.bagItemBought, id),
+
     /* community */
     likePost: (id) => update(repository.likePost, id),
     toggleFollow: (author) => update(repository.toggleFollow, author),
@@ -183,9 +189,9 @@ export function useAppData() {
       // Demo posts only have colours: show them as a real outfit —
       // top, bottom and shoes photos in those colours.
       : (post.colors || []).slice(0, 3).map((color, i) => ({
-          color, name: '', category: DEMO_SHAPE[i],
-          image: demoPhoto(DEMO_SHAPE[i], color)
-        }))),
+        color, name: '', category: DEMO_SHAPE[i],
+        image: demoPhoto(DEMO_SHAPE[i], color)
+      }))),
     /** Palette keys of an outfit — its own items, or those copied from a post. */
     outfitColors: (outfit) => {
       const items = repository.getOutfitItems(state, outfit.id);
