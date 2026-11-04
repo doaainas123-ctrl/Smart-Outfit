@@ -1,6 +1,6 @@
 /**
  * App — the top navigation bar and screen switch.
- * Nav: Home · Wardrobe · Outfit · Bag · Community · Planner · language flag · Profile (avatar).
+ * Nav: Home · Wardrobe · Outfit · Bag · Community · Planner · Categories (Women, Men, Kids, Brands) · language flag · Profile (avatar).
  * All state lives in useAppData(); screens are presentational.
  * The `key` on <main> replays the page-enter animation on every tab or
  * language change.
@@ -20,6 +20,7 @@ import Planner from './screens/Planner.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
 import CategoryScreen from './screens/CategoryScreen.jsx';
 import Bag from './screens/Bag.jsx';
+import BrandsScreen from './screens/BrandsScreen.jsx';
 
 const TABS = ['Home', 'Wardrobe', 'Outfit', 'Bag', 'Community', 'Planner'];
 
@@ -137,6 +138,16 @@ export default function App() {
               >
                 {t('cat.Kids')}
               </button>
+
+              {/* Opens the page with every brand */}
+              <hr className="nav-category-divider" />
+              <button
+                type="button"
+                className={screen === 'Brands' ? 'is-active' : undefined}
+                onClick={() => go('Brands')}
+              >
+                {t('nav.brands')}
+              </button>
             </div>
           </div>
 
@@ -171,6 +182,7 @@ export default function App() {
         {screen === 'Wardrobe' && <Wardrobe data={data} />}
         {screen === 'Outfit' && <OutfitScreen data={data} />}
         {screen === 'Bag' && <Bag data={data} />}
+        {screen === 'Brands' && <BrandsScreen onNavigate={go} />}
         {screen === 'Community' && <Community data={data} />}
         {screen === 'Planner' && <Planner data={data} />}
         {screen === 'Profile' && <ProfileScreen data={data} onSignOut={() => { signOut(); setSession(null); data.actions.reload(); }} />}

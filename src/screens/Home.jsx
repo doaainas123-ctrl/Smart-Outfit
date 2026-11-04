@@ -10,6 +10,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ItemImage from '../components/ItemImage.jsx';
+import BrandCard from '../components/BrandCard.jsx';
 import { CATEGORIES, localIso } from '../models/index.js';
 import { CountUp, FanStack, HorizontalScroll, Marquee, Orbit, PhotoTrail, StreamIn, Parallax, RevealWords, ScrollHighlight, StackedCards, ZoomIn } from '../components/Motion.jsx';
 import { useLang } from '../i18n/LanguageContext.jsx';
@@ -30,8 +31,6 @@ function thisWeek() {
 import { SHOPS, SHOPS_FOR_GAP, shopByName } from '../data/shops.js';
 import { WORLD_STYLES } from '../data/worldStyles.js';
 
-/** A shop's logo from Google's site-icon service (same source as ShopCarousel). */
-const brandIcon = (shop) => `https://www.google.com/s2/favicons?domain=${new URL(shop.url).hostname}&sz=256`;
 
 const CARD = 176;          // one brand card (160px) + the 16px gap
 const SPEED = 0.07;        // slow drift: px per millisecond (~70px a second)
@@ -46,7 +45,8 @@ const JUMP = CARD * 3;     // one arrow press moves three brands
  * The list is shown twice so the loop has no gap; the second copy is hidden
  * from screen readers and the Tab key.
  */
-function BrandStrip({ shops, ar }) {
+function BrandStrip({ shops, ar, onSeeAll }) {
+  const { t } = useLang();
   const track = useRef(null);
   const pos = useRef(0);       // how far the line has moved, in px
   const jump = useRef(0);      // what is left of an arrow glide, in px
@@ -86,30 +86,20 @@ function BrandStrip({ shops, ar }) {
           {loop.map((shop, index) => {
             const copy = index >= shops.length;
             return (
-              <a key={`${shop.name}-${index}`} className="card" href={shop.url} target="_blank" rel="noopener noreferrer"
-                aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined} title={ar ? shop.ar : shop.name}
-                style={{ flex: 'none', width: 160, padding: '18px 12px 14px', display: 'grid', justifyItems: 'center', gap: 12,
-                  textDecoration: 'none', color: 'inherit', background: '#fff' }}>
-                <span className="shop-logo" style={{ width: 112, height: 112, borderRadius: 16 }}>
-                  <span className="shop-mono" aria-hidden="true" style={{ fontSize: 48 }}>{shop.name.replace(/[^A-Za-z]/g, '').slice(0, 1)}</span>
-                  {/* hidden until it has loaded, so a slow or blocked image never shows as broken */}
-                  <img src={brandIcon(shop)} alt="" loading="lazy" style={{ opacity: 0, width: 80, height: 80 }}
-                    onLoad={(event) => { event.currentTarget.style.opacity = 1; }}
-                    onError={(event) => { event.currentTarget.style.display = 'none'; }} />
-                </span>
-                <span style={{ fontSize: 15, textAlign: 'center', lineHeight: 1.3 }}>{ar ? shop.ar : shop.name}</span>
-              </a>
+              <BrandCard key={`${shop.name}-${index}`} shop={shop} ar={ar} hidden={copy} style={{ flex: 'none', width: 160 }} />
             );
           })}
         </div>
       </div>
 
       {/* the arrows: back / forward three brands (the row flips by itself in Arabic) */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
-        <button type="button" className="btn btn-icon" style={arrow} aria-label={ar ? 'البراندات السابقة' : 'Previous brands'}
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-icon" style={arrow} aria-label={t('brands.prev')}
           onClick={() => { jump.current -= JUMP; }}>{ar ? '→' : '←'}</button>
-        <button type="button" className="btn btn-icon" style={arrow} aria-label={ar ? 'البراندات التالية' : 'Next brands'}
+        <button type="button" className="btn btn-icon" style={arrow} aria-label={t('brands.next')}
           onClick={() => { jump.current += JUMP; }}>{ar ? '←' : '→'}</button>
+        <button type="button" className="btn btn-secondary" style={{ marginInlineStart: 8 }}
+          onClick={() => onSeeAll?.()}>{t('br.seeAll')}</button>
       </div>
     </div>
   );
@@ -300,18 +290,18 @@ export default function Home({
           <RevealWords
             as="h1"
             className="display"
-            text={t('Shop the brand you love, but OUTFIT THEM FIRST!!')}
+            text={t('home.shop.title')}
           />
            <ZoomIn>
         <div className="rail">
-          <div className="muted kicker" style={{ textAlign: 'center' }}>{t('TRY IT BEFORE YOU BUY IT')}</div>
+          <div className="muted kicker" style={{ textAlign: 'center' }}>{t('home.shop.kicker')}</div>
           {/* The brands: one sliding line of brand images, all the shops */}
-          <BrandStrip ar={ar} shops={SHOPS} />
+          <BrandStrip ar={ar} shops={SHOPS} onSeeAll={() => onNavigate('Brands')} />
         </div>
       </ZoomIn>
 
           <p className="muted lead">
-            {t('Send any piece from your favourite brands to your bag, then try it on the mannequin next to clothes you already own')}
+            {t('home.shop.lead')}
           </p>
 
           <div className="row">
@@ -320,7 +310,7 @@ export default function Home({
               className="btn btn-primary"
               onClick={() => onNavigate('Bag')}
             >
-              {t('Open my bag')}
+              {t('home.shop.cta')}
             </button>
           </div>
         </div>
@@ -331,8 +321,8 @@ export default function Home({
       {/* Fashion category section used by the navigation dropdown */}
       <section className="home-categories" id="home-categories">
         <div className="home-section-heading">
-          <div className="muted kicker">Explore</div>
-          <h2 className="h2">Shop by Category</h2>
+          <div className="muted kicker">{t('home.cat.kicker')}</div>
+          <h2 className="h2">{t('home.cat.title')}</h2>
         </div>
 
         <div className="home-category-grid">
@@ -345,8 +335,8 @@ export default function Home({
             tabIndex={0}
           >            <span className="home-category-number">01</span>
             <div>
-              <h3>Women</h3>
-              <p>Elegant everyday styles and curated looks.</p>
+              <h3>{t('cat.Women')}</h3>
+              <p>{t('home.cat.Women')}</p>
             </div>
           </article>
 
@@ -359,8 +349,8 @@ export default function Home({
             tabIndex={0}
           >            <span className="home-category-number">02</span>
             <div>
-              <h3>Men</h3>
-              <p>Modern essentials with a refined finish.</p>
+              <h3>{t('cat.Men')}</h3>
+              <p>{t('home.cat.Men')}</p>
             </div>
           </article>
 
@@ -373,8 +363,8 @@ export default function Home({
             tabIndex={0}
           >            <span className="home-category-number">03</span>
             <div>
-              <h3>Kids</h3>
-              <p>Comfortable pieces with playful style.</p>
+              <h3>{t('cat.Kids')}</h3>
+              <p>{t('home.cat.Kids')}</p>
             </div>
           </article>
         </div>
