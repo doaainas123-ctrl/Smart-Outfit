@@ -51,8 +51,6 @@ export const LABELS = {
 export const STRINGS = {
   en: {
     brand: 'Smart Outfit',
-    /* Shopping bag */
-    'nav.Bag': 'Bag',
     'bag.title': 'Shopping bag 🛍️', 'bag.lead': 'Paste a product link from any shop, then try it on with the clothes you already own before you buy.',
     'bag.linkLabel': 'Product link', 'bag.fetch': 'Add from link', 'bag.fetching': 'Reading the product page…',
     'bag.or': 'or', 'bag.screenshot': 'Upload a screenshot instead',
@@ -69,9 +67,8 @@ export const STRINGS = {
     'bag.err.tryLink': 'This try-on link is incomplete — open the product page and try again.',
     'bag.incoming': 'Getting the item from {brand}…', 'bag.fromBrand': 'Sent from {brand}', 'bag.saveTry': 'Add to bag & try on ✨',
 
-    'nav.Home': 'Home', 'nav.Wardrobe': 'Wardrobe', 'nav.Outfit': 'Outfit', 'nav.Community': 'Community', 'nav.Planner': 'Planner', 'nav.Profile': 'Profile',
+    'nav.Home': 'Home', 'nav.Wardrobe': 'Wardrobe', 'nav.Outfit': 'Outfit', 'nav.Bag': 'Bag', 'nav.Brands': 'Brands',  'nav.Community': 'Community', 'nav.Planner': 'Planner', 'nav.Profile': 'Profile',
     // Home: the brands (retail) section and the categories section, plus the Categories menu and page
-    'nav.categories': 'Categories', 'cat.Women': 'Women', 'cat.Men': 'Men', 'cat.Kids': 'Kids',
     'home.shop.title': 'Shop the brand you love, but OUTFIT THEM FIRST!!', 'home.shop.kicker': 'TRY IT BEFORE YOU BUY IT',
     'home.shop.lead': 'Send any piece from your favourite brands to your bag, then try it on the mannequin next to clothes you already own',
     'home.shop.cta': 'Open my bag', 'brands.prev': 'Previous brands', 'brands.next': 'Next brands',
@@ -146,7 +143,7 @@ export const STRINGS = {
     'feat.wear': 'Wear', 'feat.wearTitle': 'An outfit in one click', 'feat.wearBody': 'Every combination is scored on colour, undertone, style, mood and today\'s weather.', 'feat.wearCta': 'Generate an outfit',
     'feat.plan': 'Plan', 'feat.planTitle': 'A calm, planned week', 'feat.planBody': 'Put a look on each day and see which pieces you have forgotten.', 'feat.planCta': 'Open planner',
     'feat.share': 'Share', 'feat.shareTitle': 'Style with others', 'feat.shareBody': 'Publish your looks, follow friends, and a like saves theirs to your favourites.', 'feat.shareCta': 'Visit community',
-'otd.kicker': 'Outfit of the day ✨', 'otd.lead': 'Picked for you automatically — your style, your undertone and today\'s weather.',
+    'otd.kicker': 'Outfit of the day ✨', 'otd.lead': 'Picked for you automatically — your style, your undertone and today\'s weather.',
     'otd.another': 'Show another', 'otd.planToday': 'Wear it today', 'otd.empty': 'Add a top, a bottom and shoes (or a dress and shoes) and a look appears here every morning.',
     'wk.kicker': 'Your week', 'wk.title': 'Plan the whole week in one tap',
     'wk.lead': ({ n }) => n ? `${n} empty ${n === 1 ? 'day' : 'days'} left this week.` : 'Every day this week has a look. 🎉',
@@ -164,7 +161,7 @@ export const STRINGS = {
     'tip.4': 'Plan tomorrow\'s outfit tonight — mornings become calmer.',
     'tip.5': 'Roll your sleeves or tuck your top: small changes make the same piece look new.',
     'tip.6': 'Before buying, check how many outfits the new piece would make with what you own.',
-'man.hint': 'Move your mouse here ✦', 'str.a': 'Notice what you', 'str.b': 'love', 'str.c': 'wearing.',
+    'man.hint': 'Move your mouse here ✦', 'str.a': 'Notice what you', 'str.b': 'love', 'str.c': 'wearing.',
     'str.lead': 'From Tokyo to Riyadh, style speaks every language. Scroll through the world — then find your own.',
     'str.end': 'And understand your style.',
     'band.words': 'Style ✦ Plan ✦ Wear ✦ Share ✦ Repeat ✦',
@@ -252,8 +249,6 @@ export const STRINGS = {
 
   ar: {
     brand: 'سمارت أوتفت',
-    /* سلة التسوق */
-    'nav.Bag': 'السلة',
     'bag.title': 'سلة التسوق 🛍️', 'bag.lead': 'الصق رابط منتج من أي متجر، ثم جرّبه مع ملابسك قبل أن تشتريه.',
     'bag.linkLabel': 'رابط المنتج', 'bag.fetch': 'أضف من الرابط', 'bag.fetching': 'نقرأ صفحة المنتج…',
     'bag.or': 'أو', 'bag.screenshot': 'ارفع لقطة شاشة بدلًا من ذلك',
@@ -270,9 +265,8 @@ export const STRINGS = {
     'bag.err.tryLink': 'رابط التجربة غير مكتمل — افتح صفحة المنتج وحاول مرة أخرى.',
     'bag.incoming': 'نجلب القطعة من {brand}…', 'bag.fromBrand': 'مُرسلة من {brand}', 'bag.saveTry': 'أضف إلى السلة وجرّبها ✨',
 
-    'nav.Home': 'الرئيسية', 'nav.Wardrobe': 'خزانتي', 'nav.Outfit': 'إطلالتي', 'nav.Community': 'المجتمع', 'nav.Planner': 'المخطط', 'nav.Profile': 'الملف الشخصي',
+    'nav.Home': 'الرئيسية', 'nav.Wardrobe': 'خزانتي', 'nav.Outfit': 'إطلالتي', 'nav.Bag': 'السلة', 'nav.Brands': 'المتاجر', 'nav.Community': 'المجتمع', 'nav.Planner': 'المخطط', 'nav.Profile': 'الملف الشخصي',
     // الرئيسية: قسم البراندات وقسم الفئات، وقائمة الفئات وصفحتها
-    'nav.categories': 'الفئات', 'cat.Women': 'نساء', 'cat.Men': 'رجال', 'cat.Kids': 'أطفال',
     'home.shop.title': 'تسوّق من البراند الذي تحبه، لكن جرّب الإطلالة أولًا!!', 'home.shop.kicker': 'جرّبها قبل أن تشتريها',
     'home.shop.lead': 'أرسل أي قطعة من براندك المفضل إلى السلة، ثم جرّبها على المانيكان مع ملابس تملكها أصلًا',
     'home.shop.cta': 'افتح السلة', 'brands.prev': 'البراندات السابقة', 'brands.next': 'البراندات التالية',
@@ -347,7 +341,7 @@ export const STRINGS = {
     'feat.wear': 'البس', 'feat.wearTitle': 'إطلالة بنقرة واحدة', 'feat.wearBody': 'نقيّم كل تنسيق حسب اللون ودرجة البشرة والنمط والمزاج وطقس اليوم.', 'feat.wearCta': 'أنشئ إطلالة',
     'feat.plan': 'خطّط', 'feat.planTitle': 'أسبوع هادئ ومخطّط', 'feat.planBody': 'ضع إطلالة لكل يوم واكتشف القطع التي نسيتها.', 'feat.planCta': 'افتح المخطط',
     'feat.share': 'شارك', 'feat.shareTitle': 'تنسيق مع الآخرين', 'feat.shareBody': 'انشر إطلالاتك وتابع صديقاتك، والإعجاب يحفظ إطلالاتهن في مفضلتك.', 'feat.shareCta': 'زيارة المجتمع',
-'otd.kicker': 'إطلالة اليوم ✨', 'otd.lead': 'اخترناها لك تلقائيًا — حسب نمطك ودرجة بشرتك وطقس اليوم.',
+    'otd.kicker': 'إطلالة اليوم ✨', 'otd.lead': 'اخترناها لك تلقائيًا — حسب نمطك ودرجة بشرتك وطقس اليوم.',
     'otd.another': 'اعرض غيرها', 'otd.planToday': 'سألبسها اليوم', 'otd.empty': 'أضف قطعة علوية وسفلية وحذاء (أو فستانًا وحذاء) وستظهر هنا إطلالة كل صباح.',
     'wk.kicker': 'أسبوعك', 'wk.title': 'خطّط أسبوعك كاملًا بنقرة واحدة',
     'wk.lead': ({ n }) => (n ? `${arPlural(n, 'بقي يوم واحد فارغ', 'بقي يومان فارغان', 'أيام فارغة متبقية', 'يومًا فارغًا متبقيًا')} هذا الأسبوع.` : 'لكل يوم هذا الأسبوع إطلالة. 🎉'),
@@ -365,7 +359,7 @@ export const STRINGS = {
     'tip.4': 'جهّز إطلالة الغد الليلة — ليصبح صباحك أهدأ.',
     'tip.5': 'اطوِ الأكمام أو أدخل القميص: تغييرات صغيرة تجعل القطعة نفسها تبدو جديدة.',
     'tip.6': 'قبل الشراء، احسب كم إطلالة ستصنعها القطعة الجديدة مع ما تملكه.',
-'man.hint': 'حرّك الماوس هنا ✦', 'str.a': 'لاحظ ما', 'str.b': 'تحبّ', 'str.c': 'أن ترتديه.',
+    'man.hint': 'حرّك الماوس هنا ✦', 'str.a': 'لاحظ ما', 'str.b': 'تحبّ', 'str.c': 'أن ترتديه.',
     'str.lead': 'من طوكيو إلى الرياض، للأناقة لغة يفهمها الجميع. تجوّل في العالم — ثم اكتشف أسلوبك.',
     'str.end': 'وافهم أسلوبك.',
     'band.words': 'نسّق ✦ خطّط ✦ البس ✦ شارك ✦ كرّر ✦',

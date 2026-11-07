@@ -105,11 +105,10 @@ function BrandStrip({ shops, ar, onSeeAll }) {
   );
 }
 
-// Receives category navigation so Home cards can open Women, Men, or Kids pages
+// Displays the Smart Outfit Home page and its main navigation actions
 export default function Home({
   data,
-  onNavigate,
-  onCategoryNavigate
+  onNavigate
 }) {
   const { state, stats } = data;
   const { t, L, ar, label, note, lookName, post: showPost } = useLang();
@@ -314,62 +313,7 @@ export default function Home({
             </button>
           </div>
         </div>
-
-
-
-
-      {/* Fashion category section used by the navigation dropdown */}
-      <section className="home-categories" id="home-categories">
-        <div className="home-section-heading">
-          <div className="muted kicker">{t('home.cat.kicker')}</div>
-          <h2 className="h2">{t('home.cat.title')}</h2>
-        </div>
-
-        <div className="home-category-grid">
-          {/* Opens the Women category page when the card is clicked */}
-          <article
-            className="home-category-card home-category-women"
-            id="category-women"
-            onClick={() => onCategoryNavigate?.('Women')}
-            role="button"
-            tabIndex={0}
-          >            <span className="home-category-number">01</span>
-            <div>
-              <h3>{t('cat.Women')}</h3>
-              <p>{t('home.cat.Women')}</p>
-            </div>
-          </article>
-
-          {/* Opens the Men category page when the card is clicked */}
-          <article
-            className="home-category-card home-category-men"
-            id="category-men"
-            onClick={() => onCategoryNavigate?.('Men')}
-            role="button"
-            tabIndex={0}
-          >            <span className="home-category-number">02</span>
-            <div>
-              <h3>{t('cat.Men')}</h3>
-              <p>{t('home.cat.Men')}</p>
-            </div>
-          </article>
-
-          {/* Opens the Kids category page when the card is clicked */}
-          <article
-            className="home-category-card home-category-kids"
-            id="category-kids"
-            onClick={() => onCategoryNavigate?.('Kids')}
-            role="button"
-            tabIndex={0}
-          >            <span className="home-category-number">03</span>
-            <div>
-              <h3>{t('cat.Kids')}</h3>
-              <p>{t('home.cat.Kids')}</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
+        
 
       {/* Possible outfits: a big counting number */}
       {looksCount > 0 && (
