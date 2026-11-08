@@ -67,7 +67,7 @@ export const STRINGS = {
     'bag.err.tryLink': 'This try-on link is incomplete — open the product page and try again.',
     'bag.incoming': 'Getting the item from {brand}…', 'bag.fromBrand': 'Sent from {brand}', 'bag.saveTry': 'Add to bag & try on ✨',
 
-    'nav.Home': 'Home', 'nav.Wardrobe': 'Wardrobe', 'nav.Outfit': 'Outfit', 'nav.Bag': 'Bag', 'nav.Brands': 'Brands',  'nav.Community': 'Community', 'nav.Planner': 'Planner', 'nav.Profile': 'Profile',
+    'nav.Home': 'Home', 'nav.Wardrobe': 'Wardrobe', 'nav.Outfit': 'Outfit', 'nav.Bag': 'Bag', 'nav.Brands': 'Brands', 'nav.Community': 'Community', 'nav.Planner': 'Planner', 'nav.Profile': 'Profile',
     // Home: the brands (retail) section and the categories section, plus the Categories menu and page
     'home.shop.title': 'Shop the brand you love, but OUTFIT THEM FIRST!!', 'home.shop.kicker': 'TRY IT BEFORE YOU BUY IT',
     'home.shop.lead': 'Send any piece from your favourite brands to your bag, then try it on the mannequin next to clothes you already own',
@@ -92,7 +92,7 @@ export const STRINGS = {
     all: 'All',
 
     'signin.lead': 'Sign in to your wardrobe.', 'signin.leadNew': 'Create your account.',
-    'signin.namePh': 'Douaa', 'signin.passPh': 'at least 6 characters',
+    'signin.namePh': 'Enter your full name', 'signin.passPh': 'at least 6 characters',
     'signin.submit': 'Sign in', 'signin.create': 'Create account',
     'signin.toNew': 'New here? Create an account', 'signin.toOld': 'Have an account? Sign in',
     'auth.forgot': 'Forgot password?', 'auth.forgotTitle': 'Reset your password', 'auth.forgotLead': 'Enter your email and we will send you a 6-digit code.',
@@ -244,7 +244,8 @@ export const STRINGS = {
     'pr.colours': 'Favourite colours', 'pr.style': 'Preferred style',
     'pr.items': 'Items', 'pr.favs': 'Favourites', 'pr.days': 'Days planned', 'pr.likes': 'Likes', 'pr.followers': 'Followers',
     'pr.community': 'My community', 'pr.communityLead': 'The outfits you have published to the feed.',
-    'pr.none': 'You have not published an outfit yet — publish one from your favourites.', 'pr.signOut': 'Sign out'
+    'pr.none': 'You have not published an outfit yet — publish one from your favourites.', 'pr.signOut': 'Sign out',
+    'pr.save': 'Save changes', 'pr.saved': 'Profile saved successfully.'
   },
 
   ar: {
@@ -290,7 +291,7 @@ export const STRINGS = {
     all: 'الكل',
 
     'signin.lead': 'سجّل الدخول إلى خزانتك.', 'signin.leadNew': 'أنشئ حسابك.',
-    'signin.namePh': 'دعاء', 'signin.passPh': '6 أحرف على الأقل',
+    'signin.namePh': 'أدخل اسمك الكامل', 'signin.passPh': '6 أحرف على الأقل',
     'signin.submit': 'تسجيل الدخول', 'signin.create': 'إنشاء حساب',
     'signin.toNew': 'جديد هنا؟ أنشئ حسابًا', 'signin.toOld': 'لديك حساب؟ سجّل الدخول',
     'auth.forgot': 'نسيت كلمة المرور؟', 'auth.forgotTitle': 'إعادة تعيين كلمة المرور', 'auth.forgotLead': 'أدخل بريدك الإلكتروني وسنرسل لك رمزًا من 6 أرقام.',
@@ -442,7 +443,8 @@ export const STRINGS = {
     'pr.colours': 'ألوانك المفضلة', 'pr.style': 'النمط المفضل',
     'pr.items': 'القطع', 'pr.favs': 'المفضلة', 'pr.days': 'أيام مخطط لها', 'pr.likes': 'الإعجابات', 'pr.followers': 'المتابعون',
     'pr.community': 'مجتمعي', 'pr.communityLead': 'الإطلالات التي نشرتها في المجتمع.',
-    'pr.none': 'لم تنشر أي إطلالة بعد — انشر واحدة من مفضلتك.', 'pr.signOut': 'تسجيل الخروج'
+    'pr.none': 'لم تنشر أي إطلالة بعد — انشر واحدة من مفضلتك.', 'pr.signOut': 'تسجيل الخروج',
+    'pr.save': 'حفظ التغييرات', 'pr.saved': 'تم حفظ تغييرات الملف الشخصي بنجاح.'
   }
 };
 
