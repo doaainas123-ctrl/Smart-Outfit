@@ -54,6 +54,8 @@ function build(lang, setLang) {
     if ((m = text.match(/^Matches a (\w+) mood$/))) return `يناسب المزاج ${L.moodDef[cap(m[1])] || m[1]}`;
     if ((m = text.match(/^Leans (\w+)$/))) return `يميل إلى المزاج ${L.moodDef[cap(m[1])] || m[1]}`;
     if (text === 'Mixes freely across styles') return 'يمزج بين الأنماط بحرية';
+    if (text === 'Warm layer for winter') return 'طبقة دافئة للشتاء';
+    if (text === 'Accessory chosen to match the colours') return 'إكسسوار مختار ليناسب الألوان';
     if ((m = text.match(/^Reads as (\w+)$/))) return `بطابع ${L.style[cap(m[1])] || m[1]}`;
     if ((m = text.match(/^Close to (\w+)$/))) return `قريب من الطابع ال${L.style[cap(m[1])] || m[1]}`;
     return text;

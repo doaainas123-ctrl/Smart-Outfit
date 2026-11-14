@@ -1,5 +1,6 @@
 /**
- * Outfit — the generate box (style + mood + occasion), the generated looks
+ * Outfit — the generate box (style, mood, occasion, season, outfit type,
+ * accessories), the generated looks (new ones on every press of Generate)
  * with their own Clothing items / Like / Add to plan buttons, and the
  * favourite outfits below.
  *
@@ -20,6 +21,8 @@ const todayIso = () => localIso();
 export default function OutfitScreen({ data }) {
   const [request, setRequest] = useState({ occasion: 'University', style: 'Casual', mood: 'Calm', season: 'All', shape: 'Any', extras: 'Include' });
   const [result, setResult] = useState(null);
+  // Looks already shown for the current choices, so Generate brings new ones each time.
+  const [shown, setShown] = useState({ key: '', looks: [] });
   const [open, setOpen] = useState({});
   const [flash, setFlash] = useState({});
   const [composer, setComposer] = useState(null);   // null | { outfit: null | Outfit }
@@ -52,6 +55,23 @@ export default function OutfitScreen({ data }) {
     setFlash((current) => ({ ...current, [id]: message }));
     setTimeout(() => setFlash((current) => ({ ...current, [id]: '' })), 2600);
   }
+
+  // Generate: new looks every press; changing any choice starts afresh.
+  function generate() {
+    const key = ['style', 'mood', 'occasion', 'season', 'shape', 'extras'].map((k) => effective[k]).join('|');
+    const before = shown.key === key ? shown.looks : [];
+    const next = data.generate({ ...effective, exclude: before });
+    setResult(next);
+    const keys = next.suggestions.map((s) => s.key);
+    setShown({ key, looks: next.cycled ? keys : [...before, ...keys] });
+  }
+  const sameChoices = shown.key === ['style', 'mood', 'occasion', 'season', 'shape', 'extras'].map((k) => effective[k]).join('|');
+
+  /** A notice from the generator, in the page language. */
+  const noticeText = (n) => t(`o.n.${n.code}`, {
+    style: n.style ? label('style', n.style) : '',
+    list: (n.categories || []).map((c) => label('cat', c)).join(ar ? '، ' : ', ')
+  });
 
   const name = (suggestion) => lookName(suggestion);
   const missingLabel = (entry) => (entry.startsWith('or a') ? t('o.orDress') : label('cat', entry));
@@ -90,7 +110,7 @@ export default function OutfitScreen({ data }) {
               </select>
             </div>
           ))}
-          <button type="button" className="btn btn-primary" onClick={() => setResult(data.generate(effective))}>{t('o.generate')}</button>
+          <button type="button" className="btn btn-primary" onClick={generate}>{result && sameChoices && result.suggestions.length ? t('o.more') : t('o.generate')}</button>
         </div>
         {autoSeason && (
           <p className="note" style={{ color: 'var(--color-accent-700)', margin: '14px 0 0' }}>
@@ -98,7 +118,7 @@ export default function OutfitScreen({ data }) {
           </p>
         )}
         {/* no dress in the wardrobe: shown right under the Generate button */}
-        {!data.state.clothingItems.some((item) => item.category === 'Dress') && (effective.shape === 'Dress' || effective.shape === 'Any') && (
+        {!data.state.clothingItems.some((item) => item.category === 'Dress') && effective.shape === 'Any' && (
           <p className="notice-red">👗 {t('o.noDress')}</p>
         )}
       </article>
@@ -114,6 +134,11 @@ export default function OutfitScreen({ data }) {
       </article>
 
       {message && <p className="empty muted">{message}</p>}
+      {(result?.notices || []).map((n) => (
+        <p key={n.code} className={n.code === 'cycled' ? 'note' : 'notice-red'} style={n.code === 'cycled' ? { color: 'var(--color-accent-700)', margin: 0 } : { margin: 0 }}>
+          {noticeText(n)}
+        </p>
+      ))}
 
       <div className="grid grid-wide">
         {(result?.suggestions || []).map((suggestion) => {
