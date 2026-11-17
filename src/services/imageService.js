@@ -5,8 +5,7 @@
  * (~60–120 KB) instead of several MB — important for localStorage and for
  * the PostgreSQL "image" column.
  *
- * The AI try-on is NOT in this file: it runs on the server (POST /api/tryon,
- * server/tryon.js), so the Gemini key never reaches the browser.
+* Image preparation and background removal are handled locally in the browser.
  */
 
 import { PALETTE } from './colourMatchingService.js';

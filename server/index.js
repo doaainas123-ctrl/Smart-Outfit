@@ -16,7 +16,6 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from './db.js';
-import { tryOn } from './tryon.js';
 import { productPreview } from './productPreview.js';
 import { registerEmailRoutes } from './emailCodes.js';
 
@@ -276,9 +275,6 @@ app.put('/api/state', requireAuth, async (req, res, next) => {
 
 /* Email verification + forgotten password (6-digit codes) */
 registerEmailRoutes(app, pool);
-
-/* AI try-on on a fashion mannequin (needs GEMINI_API_KEY in .env) */
-app.post('/api/tryon', tryOn);
 
 /* Shopping bag: read a product from a shop's product page */
 app.post('/api/product', productPreview);

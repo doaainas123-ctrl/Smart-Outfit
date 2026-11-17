@@ -157,9 +157,11 @@ export default function Bag({ data }) {
         {error && !draft && <p className="notice-red">{error}</p>}
       </form>
 
+      {/* Shows a loading indicator while an item arrives from the extension. */}
       {incoming && (
-        <div className="card ai-wait" style={{ justifyItems: 'start' }}>
-          <span className="ai-spin" />{t('bag.incoming', { brand: incoming })}
+        <div className="card loading-wait" style={{ justifyItems: 'start' }}>
+          <span className="loading-spin" />
+          {t('bag.incoming', { brand: incoming })}
         </div>
       )}
 

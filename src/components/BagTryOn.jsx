@@ -8,7 +8,7 @@
  *    (productService.suggestPieces). Tap to add or remove — one piece per
  *    category, a dress replaces top + bottom. The live score uses the same
  *    colour rules as the generator.
- * 2. "Try on mannequin" opens the Mannequin dialog (Gemini) with every
+* 2. "Try on mannequin" opens the regular Mannequin dialog with every
  *    chosen piece — e.g. a shirt from one shop + a skirt from another + your shoes.
  */
 import { useMemo, useState } from 'react';
