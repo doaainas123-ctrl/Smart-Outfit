@@ -156,7 +156,7 @@ export function createOutfit({
 export function createCommunityPost({
   id = newId(), authorName = '', authorInitials = '', outfitName = '',
   occasion = 'University', style = 'Casual', category = 'Top', undertone = 'Neutral',
-  colors = [], likes = 0, liked = false, following = false, mine = false
+  colors = [], likes = 0, liked = false, following = false, mine = false, userId=''
 } = {}) {
   return { id, authorName, authorInitials, outfitName, occasion, style, category, undertone, colors, likes, liked, following, mine };
 }
