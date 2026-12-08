@@ -129,3 +129,4 @@ INSERT INTO community_posts (id, author_name, author_initials, outfit_name, occa
   ('c5', 'Sara Y.', 'S', 'Airport in three layers', 'Travel',     'Casual',  'Outerwear', 'Cool',    '{black,grey,pink}',   46),
   ('c6', 'Jood T.', 'J', 'Golden hour lecture',     'University', 'Classic', 'Top',       'Warm',    '{camel,white,brown}', 29)
 ON CONFLICT (id) DO NOTHING;
+ALTER TABLE clothing_items ADD COLUMN IF NOT EXISTS created_at TEXT;

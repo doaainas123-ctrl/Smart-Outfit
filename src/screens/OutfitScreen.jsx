@@ -14,6 +14,7 @@ import { useWeather } from '../hooks/useWeather.js';
 import ItemImage from '../components/ItemImage.jsx';
 import OutfitComposer from '../components/OutfitComposer.jsx';
 import Mannequin from '../components/Mannequin.jsx';
+import { evaluateOutfit } from '../services/colourMatchingService.js';
 
 const todayIso = () => localIso();
 
@@ -29,6 +30,7 @@ export default function OutfitScreen({ data }) {
   const [planning, setPlanning] = useState({});     // outfitId -> chosen ISO date
   const [seasonByUser, setSeasonByUser] = useState(false);
   const [tryOn, setTryOn] = useState(null);   // { items, title } shown on the mannequin
+  const [swapping, setSwapping] = useState(null);   // { look, item } = which piece is being replaced
   const gender = data.state.user.preferences?.gender || 'Female';
   // Coming from Home's "Try them on": jump to the favourites and open the first one.
   useEffect(() => {
@@ -55,6 +57,25 @@ export default function OutfitScreen({ data }) {
     setFlash((current) => ({ ...current, [id]: message }));
     setTimeout(() => setFlash((current) => ({ ...current, [id]: '' })), 2600);
   }
+  /** Replace one piece of a generated look with another piece of the same category. */
+function swapItem(suggestion, oldItem, newItem) {
+  const items = suggestion.items.map((it) => (it.id === oldItem.id ? newItem : it));
+  const undertone = data.state.user.undertone;
+  const before = evaluateOutfit(suggestion.items, undertone);
+  const after = evaluateOutfit(items, undertone);
+  const id = items.map((it) => it.id).join('-');
+  const next = {
+    ...suggestion, id, items,
+    score: Math.round(suggestion.score + (after.score - before.score) * 0.4),
+    notes: [...after.notes, ...suggestion.notes.slice(before.notes.length)]
+  };
+  setResult((current) => ({
+    ...current,
+    suggestions: current.suggestions.map((s) => (s.id === suggestion.id ? next : s))
+  }));
+  setOpen((current) => ({ ...current, [id]: true }));
+  setSwapping(null);
+}
 
   // Generate: new looks every press; changing any choice starts afresh.
   function generate() {
@@ -171,14 +192,41 @@ export default function OutfitScreen({ data }) {
 
               {open[suggestion.id] && (
                 <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
-                  {suggestion.items.map((item) => (
-                    <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid var(--color-divider)', paddingBottom: 8 }}>
-                      <ItemImage item={item} hex={data.hex(item.color)} size="thumb" />
-                      <span style={{ flex: 1, fontSize: 14 }}>{item.name}</span>
-                      <span className="muted" style={{ fontSize: 12 }}>{label('cat', item.category)}</span>
-                      <button type="button" className="btn btn-ghost" onClick={() => data.actions.renameItem(item, t('f.rename'))}>{t('edit')}</button>
-                    </div>
-                  ))}
+                  {suggestion.items.map((item) => {
+                    const isOpen = swapping && swapping.look === suggestion.id && swapping.item === item.id;
+                    const choices = data.state.clothingItems.filter((other) => other.category === item.category 
+                    && other.available && !suggestion.items.some((used) => used.id === other.id));
+                    return (
+                    <div key={item.id} style={{ borderBottom: '1px solid var(--color-divider)', paddingBottom: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <ItemImage item={item} hex={data.hex(item.color)} size="thumb" />
+                        <span style={{ flex: 1, fontSize: 14 }}>{item.name}</span>
+                        <span className="muted" style={{ fontSize: 12 }}>{label('cat', item.category)}</span>
+                        <button type="button" className="btn btn-ghost"
+                        onClick={() => setSwapping(isOpen ? null : { look: suggestion.id, item: item.id })}>
+                          {isOpen ? t('cancel') : t('edit')}
+                          </button>
+                          </div>
+                          {isOpen && (
+                          <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+                            {choices.length === 0 && (
+                            <span className="muted" style={{ fontSize: 12 }}>
+                              {ar ? 'لا توجد قطع أخرى من هذه الفئة في خزانتك.' : 'No other pieces of this category in your wardrobe.'}
+                              </span>
+                              )}
+                              {choices.map((other) => (
+                              <button key={other.id} type="button" className="btn btn-ghost"
+                              style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'start' }}
+                              onClick={() => swapItem(suggestion, item, other)}>
+                                <ItemImage item={other} hex={data.hex(other.color)} size="thumb" />
+                                <span style={{ flex: 1, fontSize: 14 }}>{other.name}</span>
+                                </button>
+                                ))}
+                          </div>                           
+                          )}
+                          </div>
+                          );
+                          })}
                 </div>
               )}
 

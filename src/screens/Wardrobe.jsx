@@ -10,6 +10,7 @@ import { useLang } from '../i18n/LanguageContext.jsx';
 export default function Wardrobe({ data }) {
   const [filters, setFilters] = useState({ query: '', category: 'All', style: 'All', season: 'All' });
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(null);   // the item being edited, or null
   const { t, label } = useLang();
   // The repository filters by category / style / season; the text search is
   // done here so it also matches Arabic colour names.
@@ -19,7 +20,11 @@ export default function Wardrobe({ data }) {
     || item.color.includes(query)
     || label('color', item.color).toLowerCase().includes(query));
   const set = (key) => (event) => setFilters((current) => ({ ...current, [key]: event.target.value }));
-
+  function startEdit(item) {
+    setAdding(false);
+    setEditing(item);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   return (
     <section className="screen">
       <div className="row-between">
@@ -29,7 +34,7 @@ export default function Wardrobe({ data }) {
             {t('w.shown', { n: items.length, total: data.state.clothingItems.length })}
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setAdding((value) => !value)}>
+        <button type="button" className="btn btn-primary" onClick={() => { setEditing(null); setAdding((value) => !value); }}>
           {adding ? t('w.closeForm') : t('w.add')}
         </button>
       </div>
@@ -40,6 +45,17 @@ export default function Wardrobe({ data }) {
           onCancel={() => setAdding(false)}
         />
       )}
+      {editing && (
+  <ClothingItemForm
+    key={editing.id}
+    initial={{
+      name: editing.name, category: editing.category, color: editing.color,
+      style: editing.style, season: editing.season, image: editing.image
+    }}
+    onSubmit={(values) => { data.actions.updateItem(editing.id, values); setEditing(null); }}
+    onCancel={() => setEditing(null)}
+  /> 
+  )}
 
       <div className="row bar">
         <div className="field" style={{ flex: '1 1 200px' }}>
@@ -76,6 +92,7 @@ export default function Wardrobe({ data }) {
                 <button type="button" className="btn btn-ghost" onClick={() => data.actions.toggleAvailability(item.id)}>
                   {item.available ? t('w.laundry') : t('w.available')}
                 </button>
+                <button type="button" className="btn btn-ghost" onClick={() => startEdit(item)}>{t('edit')}</button>
                 <button type="button" className="btn btn-ghost" onClick={() => data.actions.deleteItem(item.id)}>{t('delete')}</button>
               </div>
             </article>
